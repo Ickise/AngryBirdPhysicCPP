@@ -4,13 +4,15 @@
 
 #include "./Physics/Constants.h"
 #include "./Physics/Force.h"
-#include "./Physics/CollisionDetection.h"
-#include "./Physics/Contact.h"
+#include "./Physics/Bird.h"
 #include "./Graphics.h"
 #include <SDL.h>
 #include <SDL_image.h>
 
 SDL_Texture* m_BackgroundTexture = nullptr;
+
+static Bird* mp_Bird = nullptr;
+static Vec2 m_SlingshotOrigin(450, Graphics::Height() + 900);
 
 bool Application::IsRunning() {
     return running;
@@ -45,6 +47,8 @@ void Application::Setup() {
     world->AddBody(floor);
     world->AddBody(leftWall);
     world->AddBody(rightWall);
+
+    mp_Bird = new Bird(m_SlingshotOrigin.x, m_SlingshotOrigin.y, 25, world);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -52,6 +56,7 @@ void Application::Setup() {
 ///////////////////////////////////////////////////////////////////////////////
 void Application::Input() {
     SDL_Event event;
+    
     while (SDL_PollEvent(&event)) {
         switch (event.type) {
             case SDL_QUIT:
@@ -65,12 +70,7 @@ void Application::Input() {
                 break;
             case SDL_MOUSEBUTTONDOWN:
                 if (event.button.button == SDL_BUTTON_LEFT) {
-                    int x, y;
-                    SDL_GetMouseState(&x, &y);
-                    Body* ball = new Body(CircleShape(30), x, y, 1.0);
-                    ball->SetTexture("assets/angrybirds/pig-2.png");
-                    ball->restitution = 0.7;
-                    world->AddBody(ball);
+                    mp_Bird->StartDrag();
                 }
                 if (event.button.button == SDL_BUTTON_RIGHT) {
                     int x, y;
@@ -82,10 +82,17 @@ void Application::Input() {
                 }
                 break;
 	        case SDL_MOUSEMOTION:
-                int x, y;
-                SDL_GetMouseState(&x, &y);
-               // world->GetBodies()[4]->position.x = x;
-               // world->GetBodies()[4]->position.y = y;
+                if(mp_Bird)
+                {
+                    int x, y;
+                    SDL_GetMouseState(&x, &y);
+                    mp_Bird->DragTo(Vec2(x, y), m_SlingshotOrigin, 100.0f);
+                }
+        case SDL_MOUSEBUTTONUP:
+            if(event.button.button == SDL_BUTTON_LEFT && mp_Bird)
+            {
+                mp_Bird->Release(m_SlingshotOrigin);
+            }
 	            break;
         }
     }
@@ -108,6 +115,8 @@ void Application::Update() {
     if (deltaTime > 0.016)
         deltaTime = 0.016;
 
+    if (mp_Bird) mp_Bird->Update(deltaTime);
+
     // Set the time of the current frame to be used in the next one
     timePreviousFrame = SDL_GetTicks();
 
@@ -124,6 +133,8 @@ void Application::Render() {
     // Draw background in Render function so it is always at the back
     Graphics::DrawTexture(Graphics::Width() / 2.0, Graphics::Height() / 2.0, Graphics::Width(), Graphics::Height(), 0, m_BackgroundTexture);
 
+    if (mp_Bird) mp_Bird->Render(debug);
+    
     // Draw all bodies
     for (auto body: world->GetBodies()) {
         if (body->shape->GetType() == CIRCLE) {
