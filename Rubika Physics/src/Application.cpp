@@ -33,6 +33,7 @@ void Application::Setup() {
     
     // Create a physics world with gravity of -9.8 m/s2
     world = new World(-9.8);
+    
     // Add a floor and walls to contain objects
     Body* floor = new Body(BoxShape(Graphics::Width(), 200), Graphics::Width() / 2.0, Graphics::Height() - 180, 0.0);
     Body* leftWall = new Body(BoxShape(50, Graphics::Height()), 0, Graphics::Height() / 2.0 - 25, 0.0);
@@ -44,39 +45,6 @@ void Application::Setup() {
     world->AddBody(floor);
     world->AddBody(leftWall);
     world->AddBody(rightWall);
-
-    /*Body* box1 = new Body(CircleShape(50), Graphics::Width() / 2.0, 500, 0.0);
-    box1->rotation = 1.2;
-	world->AddBody(box1);
-    box1 = new Body(BoxShape(150, 150), Graphics::Width() / 2.0, 500, 0.0);
-    world->AddBody(box1);*/
-
-    // Add a static box so other objects can collide
-    Body* bigBox = new Body(BoxShape(200, 200), Graphics::Width() / 2.0, Graphics::Height() / 2.0, 0.0);
-    bigBox->SetTexture("./assets/crate.png");
-    bigBox->restitution = 0.7;
-    bigBox->rotation = 1.4;
-    //world->AddBody(bigBox);
-
-   /* Body* ball = new Body(CircleShape(100), 800, 400, 0);
-    ball->SetTexture("assets/angrybirds/bird-red.png");
-    ball->restitution = 0.7;
-    world->AddBody(ball);
-
-    ball = new Body(CircleShape(100), 1000, 400, 0);
-    ball->SetTexture("assets/angrybirds/bird-red.png");
-    ball->restitution = 0.7;
-    world->AddBody(ball);*/
-
-    Body* box = new Body(BoxShape(200,200), 1000, 400, 0);
-    box->SetTexture("assets/angrybirds/rock-box.png");
-    box->restitution = 0.7;
-    world->AddBody(box);
-
-    box = new Body(BoxShape(200,200), 800, 400, 0);
-    box->SetTexture("assets/angrybirds/rock-box.png");
-    box->restitution = 0.7;
-    world->AddBody(box);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -116,8 +84,8 @@ void Application::Input() {
 	        case SDL_MOUSEMOTION:
                 int x, y;
                 SDL_GetMouseState(&x, &y);
-                world->GetBodies()[4]->position.x = x;
-                world->GetBodies()[4]->position.y = y;
+               // world->GetBodies()[4]->position.x = x;
+               // world->GetBodies()[4]->position.y = y;
 	            break;
         }
     }
