@@ -1,8 +1,16 @@
 #include "Application.h"
+
+#include <iostream>
+
 #include "./Physics/Constants.h"
 #include "./Physics/Force.h"
 #include "./Physics/CollisionDetection.h"
 #include "./Physics/Contact.h"
+#include "./Graphics.h"
+#include <SDL.h>
+#include <SDL_image.h>
+
+SDL_Texture* m_BackgroundTexture = nullptr;
 
 bool Application::IsRunning() {
     return running;
@@ -14,13 +22,22 @@ bool Application::IsRunning() {
 void Application::Setup() {
     running = Graphics::OpenWindow();
 
+    // I create a surface to load the image with IMG_Load
+    SDL_Surface* surface = IMG_Load("assets/angrybirds/background.png");
+
+    // I convert it into a texture to be used by the renderer
+    m_BackgroundTexture = SDL_CreateTextureFromSurface(Graphics::renderer, surface);
+
+    // I free the surface as it is no longer needed
+    SDL_FreeSurface(surface); 
+    
     // Create a physics world with gravity of -9.8 m/s2
     world = new World(-9.8);
-
     // Add a floor and walls to contain objects
     Body* floor = new Body(BoxShape(Graphics::Width() - 50, 50), Graphics::Width() / 2.0, Graphics::Height() - 50, 0.0);
     Body* leftWall = new Body(BoxShape(50, Graphics::Height() - 100), 50, Graphics::Height() / 2.0 - 25, 0.0);
     Body* rightWall = new Body(BoxShape(50, Graphics::Height() - 100), Graphics::Width() - 50, Graphics::Height() / 2.0 - 25, 0.0);
+    
     floor->restitution = 1.0;
     leftWall->restitution = 0.2;
     rightWall->restitution = 0.2;
@@ -139,6 +156,11 @@ void Application::Update() {
 // Render function (called several times per second to draw objects)
 ///////////////////////////////////////////////////////////////////////////////
 void Application::Render() {
+    Graphics::ClearScreen(0xFF222222);
+
+    // Draw background in Render function so it is always at the back
+    Graphics::DrawTexture(Graphics::Width() / 2.0, Graphics::Height() / 2.0, Graphics::Width(), Graphics::Height(), 0, m_BackgroundTexture);
+
     // Draw all bodies
     for (auto body: world->GetBodies()) {
         if (body->shape->GetType() == CIRCLE) {
