@@ -1,20 +1,18 @@
 #include "Application.h"
+
+#include <iostream>
+
 #include "./Physics/Constants.h"
 #include "./Physics/Force.h"
-#include "./Physics/CollisionDetection.h"
-#include "./Physics/Contact.h"
-#include "./Physics/Pouch.h"
 #include "./Physics/Bird.h"
-#include "./Physics/Slingshot.h"
+#include "./Graphics.h"
+#include <SDL.h>
+#include <SDL_image.h>
 
-#include <cmath>
+SDL_Texture* m_BackgroundTexture = nullptr;
 
-#define BOX_SIZE 50
-#define BOX_MASS 30
-#define CIRCLE_RADIUS 30
-#define PIG_MASS 50
-#define PIG_THRESHOLD 50
-
+static Bird* mp_Bird = nullptr;
+static Vec2 m_SlingshotOrigin(450, Graphics::Height() + 900);
 
 bool Application::IsRunning() {
     return running;
@@ -26,23 +24,31 @@ bool Application::IsRunning() {
 void Application::Setup() {
     running = Graphics::OpenWindow();
 
-    // Set background texture
-    backgroundTexture = IMG_LoadTexture(Graphics::renderer, "assets/angrybirds/background.png");
+    // I create a surface to load the image with IMG_Load
+    SDL_Surface* surface = IMG_Load("assets/angrybirds/background.png");
 
+    // I convert it into a texture to be used by the renderer
+    m_BackgroundTexture = SDL_CreateTextureFromSurface(Graphics::renderer, surface);
+
+    // I free the surface as it is no longer needed
+    SDL_FreeSurface(surface); 
+    
     // Create a physics world with gravity of -9.8 m/s2
     world = new World(-9.8);
+    
+    // Add a floor and walls to contain objects
+    Body* floor = new Body(BoxShape(Graphics::Width(), 200), Graphics::Width() / 2.0, Graphics::Height() - 180, 0.0);
+    Body* leftWall = new Body(BoxShape(50, Graphics::Height()), 0, Graphics::Height() / 2.0 - 25, 0.0);
+    Body* rightWall = new Body(BoxShape(50, Graphics::Height()), Graphics::Width(), Graphics::Height() / 2.0 - 25, 0.0);
+    
+    floor->restitution = 1.0;
+    leftWall->restitution = 0.2;
+    rightWall->restitution = 0.2;
+    world->AddBody(floor);
+    world->AddBody(leftWall);
+    world->AddBody(rightWall);
 
-    Pouch* pouch = new Pouch(CircleShape(20), 335, 660, 40);
-    world->AddBody(pouch);
-
-    Bird* bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 30);
-    world->AddBody(bird);
-
-    world->m_pSlingshot = new Slingshot(pouch, bird, 150.f, 200.f, 5000.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
-    world->m_pSlingshot->Init();
-
-    //Body* hand = CreateBox(200, 200, Graphics::Width() / 2.0, Graphics::Height() - 115, 0, 0.8f, "");
-    LevelDesign();
+    mp_Bird = new Bird(m_SlingshotOrigin.x, m_SlingshotOrigin.y, 25, world);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -50,6 +56,7 @@ void Application::Setup() {
 ///////////////////////////////////////////////////////////////////////////////
 void Application::Input() {
     SDL_Event event;
+    
     while (SDL_PollEvent(&event)) {
         switch (event.type) {
             case SDL_QUIT:
@@ -60,44 +67,32 @@ void Application::Input() {
                     running = false;
                 if (event.key.keysym.sym == SDLK_d)
                     debug = !debug;
-                if (event.key.keysym.sym == SDLK_SPACE) 
-                {
-                    world->m_pSlingshot->m_pBird->m_bPendingDelete = true;
-                    world->m_pSlingshot->m_pBird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 20);
-                    world->AddBody(world->m_pSlingshot->m_pBird);
-                    world->m_pSlingshot->m_bLaunched = false;
-                }
-                if (event.key.keysym.sym == SDLK_r)
-                    Reset();
                 break;
             case SDL_MOUSEBUTTONDOWN:
                 if (event.button.button == SDL_BUTTON_LEFT) {
-                    int x, y;
-                    SDL_GetMouseState(&x, &y);
-                    float d = (Vec2(x, y) - world->m_pSlingshot->m_pPouch->position).Magnitude();
-                    CircleShape* bird = (CircleShape*)world->m_pSlingshot->m_pBird->shape;
-                    if (d < bird->radius && !world->m_pSlingshot->m_pBird->m_bLaunched) {
-                        world->m_pSlingshot->StartDragging();
-                    }
-
+                    mp_Bird->StartDrag();
                 }
-                break;
-            case SDL_MOUSEBUTTONUP:
-                if (event.button.button == SDL_BUTTON_LEFT) {
+                if (event.button.button == SDL_BUTTON_RIGHT) {
                     int x, y;
                     SDL_GetMouseState(&x, &y);
-                    if (world->m_pSlingshot->m_bDragging && !world->m_pSlingshot->m_bLaunched) {
-                        world->m_pSlingshot->LaunchBird();
-                    }
-
+                    Body* box = new Body(BoxShape(60, 60), x, y, 1.0);
+                    box->SetTexture("assets/angrybirds/wood-box.png");
+                    box->restitution = 0.05;
+                    world->AddBody(box);
                 }
                 break;
 	        case SDL_MOUSEMOTION:
-                int x, y;
-                SDL_GetMouseState(&x, &y);
-                if (world->m_pSlingshot->m_bDragging && !world->m_pSlingshot->m_bLaunched) {
-                    world->m_pSlingshot->Drag(x, y);
+                if(mp_Bird)
+                {
+                    int x, y;
+                    SDL_GetMouseState(&x, &y);
+                    mp_Bird->DragTo(Vec2(x, y), m_SlingshotOrigin, 100.0f);
                 }
+        case SDL_MOUSEBUTTONUP:
+            if(event.button.button == SDL_BUTTON_LEFT && mp_Bird)
+            {
+                mp_Bird->Release(m_SlingshotOrigin);
+            }
 	            break;
         }
     }
@@ -108,8 +103,6 @@ void Application::Input() {
 ///////////////////////////////////////////////////////////////////////////////
 void Application::Update() {
     Graphics::ClearScreen(0xFF222222);
-
-    Graphics::DrawTexture(Graphics::Width() * 0.5f, Graphics::Height() * 0.5f, Graphics::Width(), Graphics::Height(), 0.0f, backgroundTexture);
     
     // Wait some time until the reach the target frame time in milliseconds
     static int timePreviousFrame;
@@ -122,6 +115,8 @@ void Application::Update() {
     if (deltaTime > 0.016)
         deltaTime = 0.016;
 
+    if (mp_Bird) mp_Bird->Update(deltaTime);
+
     // Set the time of the current frame to be used in the next one
     timePreviousFrame = SDL_GetTicks();
 
@@ -133,29 +128,45 @@ void Application::Update() {
 // Render function (called several times per second to draw objects)
 ///////////////////////////////////////////////////////////////////////////////
 void Application::Render() {
+    Graphics::ClearScreen(0xFF222222);
+
+    // Draw background in Render function so it is always at the back
+    Graphics::DrawTexture(Graphics::Width() / 2.0, Graphics::Height() / 2.0, Graphics::Width(), Graphics::Height(), 0, m_BackgroundTexture);
+
+    if (mp_Bird) mp_Bird->Render(debug);
+    
     // Draw all bodies
     for (auto body: world->GetBodies()) {
         if (body->shape->GetType() == CIRCLE) {
             CircleShape* circleShape = (CircleShape*) body->shape;
-            if (!debug && body->texture)
-                Graphics::DrawTexture(body->position.x, body->position.y, circleShape->radius * 2, circleShape->radius * 2, body->rotation, body->texture);
-            else if (debug) 
-                Graphics::DrawCircle(body->position.x, body->position.y, circleShape->radius, body->rotation, body->isColliding ? 0xFF0000FF : 0xFF00FF00);
+            if (!debug && body->texture) {
+                Graphics::DrawTexture(body->position.x, body->position.y, circleShape->radius * 2, circleShape->radius * 2, 0, body->texture);
+            } else {
+                Graphics::DrawCircle(body->position.x, body->position.y, circleShape->radius, 0, body->isColliding ? 0xFF0000FF : 0xFF00FF00);
+            }
         }
         if (body->shape->GetType() == BOX) {
             BoxShape* boxShape = (BoxShape*) body->shape;
-            if (!debug && body->texture) 
+            if (!debug && body->texture) {
                 Graphics::DrawTexture(body->position.x, body->position.y, boxShape->width, boxShape->height, body->rotation, body->texture);
-            else if (debug) 
-                Graphics::DrawPolygon(body->position.x, body->position.y, boxShape->worldVertices, body->isColliding ? 0xFF0000FF : 0xFF00FF00);
-            
+            } else {
+                if (body->isColliding)
+                {
+                    Graphics::DrawPolygon(body->position.x, body->position.y, boxShape->worldVertices, 0xFFFF0000);
+                }
+                else
+                {
+                    Graphics::DrawPolygon(body->position.x, body->position.y, boxShape->worldVertices, 0xFF00FF00);
+                }
+              
+            }
         }
         if (body->shape->GetType() == POLYGON) {
             PolygonShape* polygonShape = (PolygonShape*) body->shape;
             if (!debug) {
                 Graphics::DrawFillPolygon(body->position.x, body->position.y, polygonShape->worldVertices, 0xFF444444);
             } else {
-                Graphics::DrawPolygon(body->position.x, body->position.y, polygonShape->worldVertices, body->isColliding ? 0xFF0000FF : 0xFF00FF00);
+                Graphics::DrawPolygon(body->position.x, body->position.y, polygonShape->worldVertices, 0xFF00FF00);
             }
         }
     }
@@ -168,119 +179,4 @@ void Application::Render() {
 void Application::Destroy() {
     delete world;
     Graphics::CloseWindow();
-}
-
-void Application::Reset() {
-    delete world;
-
-    // Recreate world
-    world = new World(-9.8);
-
-    // Recreate slingshot and bird
-    Pouch* pouch = new Pouch(CircleShape(20), 335, 660, 40);
-    world->AddBody(pouch);
-
-    Bird* bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 30);
-    world->AddBody(bird);
-
-    world->m_pSlingshot = new Slingshot(pouch, bird, 150.f, 200.f, 5000.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
-    world->m_pSlingshot->Init();
-
-    // Recreate the level
-    LevelDesign();
-}
-
-///////////////////////////////////////////////////////////////////////////////
-// Level Design setup and handling
-///////////////////////////////////////////////////////////////////////////////
-void Application::LevelDesign()
-{
-    Body* floor = CreateBox(Graphics::Width() + 100, 350, Graphics::Width() / 2.0, Graphics::Height() - 50, 0, 0.8f, "");
-
-    // Center structure
-
-    // Rocks foundations
-    CreateBox(BOX_SIZE * 2, BOX_SIZE * 2, 850, 800, BOX_MASS * 5, 0.3f, "assets/angrybirds/rock-box.png"); // stone center
-    CreateBox(BOX_SIZE, BOX_SIZE, 774, 775, BOX_MASS * 3, 0.2f, "assets/angrybirds/rock-box.png"); // stone left top
-    CreateBox(BOX_SIZE, BOX_SIZE, 926, 775, BOX_MASS * 3, 0.2f, "assets/angrybirds/rock-box.png"); // stone right top
-    CreateBox(BOX_SIZE, BOX_SIZE, 774, 825, BOX_MASS * 3, 0.2f, "assets/angrybirds/rock-box.png"); // stone left bottom
-    CreateBox(BOX_SIZE, BOX_SIZE, 926, 825, BOX_MASS * 3, 0.2f, "assets/angrybirds/rock-box.png"); // stone right bottom
-
-    // Wood frame
-    CreateBox(BOX_SIZE, BOX_SIZE * 4, 800, 600, BOX_MASS, 0.3f, "assets/angrybirds/wood-box.png"); // left vertical
-    CreateBox(BOX_SIZE, BOX_SIZE * 4, 900, 600, BOX_MASS, 0.3f, "assets/angrybirds/wood-box.png"); // right vertical
-    CreateBox(BOX_SIZE * 4, BOX_SIZE, 850, 475, BOX_MASS, 0.3f, "assets/angrybirds/wood-box.png"); // horizontal base
-    CreateBox(BOX_SIZE * 4, BOX_SIZE, 850, 725, BOX_MASS, 0.3f, "assets/angrybirds/wood-box.png"); // top
-
-    // Pigs
-    CreatePig(CIRCLE_RADIUS, 850, 420, PIG_MASS, 0.3f, PIG_THRESHOLD); // small pig bottom
-    CreatePig(CIRCLE_RADIUS, 850, 685, PIG_MASS, 0.3f, PIG_THRESHOLD); // pig in ice box
-    
-
-    // Right & Left structures
-
-    // Right
-    CreateBox(BOX_SIZE, BOX_SIZE * 4, 1700, 750, BOX_MASS * 3, 0.3f, "assets/angrybirds/rock-box.png"); // Rock foundation
-    CreateBox(BOX_SIZE * 4, BOX_SIZE, 1700, 625, BOX_MASS, 0.3f, "assets/angrybirds/wood-box.png"); // Wood floor
-    CreatePig(CIRCLE_RADIUS, 1700, 570, PIG_MASS, 0.3f, PIG_THRESHOLD); // pig on top
-
-    // Left
-    CreateBox(BOX_SIZE, BOX_SIZE * 4, 1300, 750, BOX_MASS * 3, 0.3f, "assets/angrybirds/rock-box.png"); // Rock foundation
-    CreateBox(BOX_SIZE * 4, BOX_SIZE, 1300, 625, BOX_MASS, 0.3f, "assets/angrybirds/wood-box.png"); // Wood floor
-    CreatePig(CIRCLE_RADIUS, 1300, 570, PIG_MASS, 0.3f, PIG_THRESHOLD); // pig on top
-
-    // TNT
-    //CreateTnt(BOX_SIZE, BOX_SIZE, 1500, 825, 0, 0.5f, 1000, 30000, 50);
-    //CreateTnt(BOX_SIZE, BOX_SIZE, 650, 825, 0, 0.5f, 1000, 30000, 50);
-
-    std::vector<Vec2> vertices;
-    for (int i = 0; i < 8; ++i) {
-        float angle = i * 2.0f * M_PI / 8;
-        vertices.push_back({ 30 * std::cos(angle), 30 * std::sin(angle) });
-    }
-
-    Body* octogone = new Body(PolygonShape(vertices), 400, 825, 20);
-    octogone->SetTexture("assets/angrybirds/wood-box.png");
-    octogone->restitution = 0.7f;
-    world->AddBody(octogone);
-}
-
-
-///////////////////////////////////////////////////////////////////////////////
-// Helpers to create Shapes
-///////////////////////////////////////////////////////////////////////////////
-Body* Application::CreateCircle(float radius, float x, float y, float mass, float restitution, const char* textureName)
-{
-    Body* ball = new Body(CircleShape(radius), x, y, mass);
-    ball->SetTexture(textureName);
-    ball->restitution = restitution;
-    world->AddBody(ball);
-    return ball;
-}
-
-Body* Application::CreateBox(float width, float height, float x, float y, float mass, float restitution, const char* textureName)
-{
-    Body* box = new Body(BoxShape(width, height), x, y, mass);
-    box->SetTexture(textureName);
-    box->restitution = restitution;
-    world->AddBody(box);
-    return box;
-}
-
-/*Tnt* Application::CreateTnt(float width, float height, float x, float y, float mass, float restitution, float radius, float strength, float threshold)
-{
-    Tnt* box = new Tnt(BoxShape(width, height), x, y, mass, radius, strength, threshold);
-    box->SetTexture("assets/angrybirds/tnt-box.png");
-    box->restitution = restitution;
-    world->AddBody(box);
-    return box;
-}*/
-
-Pig* Application::CreatePig(float radius, float x, float y, float mass, float restitution, float threshold)
-{
-    Pig* circle = new Pig(CircleShape(radius), x, y, mass, 5, threshold);
-    circle->SetTexture("assets/angrybirds/pig-1.png");
-    circle->restitution = restitution;
-    world->AddBody(circle);
-    return circle;
 }

@@ -161,10 +161,7 @@
     <ClCompile Include="src\Physics\Force.cpp" />
     <ClCompile Include="src\Physics\MatMN.cpp" />
     <ClCompile Include="src\Physics\Particle.cpp" />
-    <ClCompile Include="src\Physics\Pig.cpp" />
-    <ClCompile Include="src\Physics\Pouch.cpp" />
     <ClCompile Include="src\Physics\Shape.cpp" />
-    <ClCompile Include="src\Physics\Slingshot.cpp" />
     <ClCompile Include="src\Physics\Vec2.cpp" />
     <ClCompile Include="src\Physics\VecN.cpp" />
     <ClCompile Include="src\Physics\World.cpp" />
@@ -184,10 +181,7 @@
     <ClInclude Include="src\Physics\Force.h" />
     <ClInclude Include="src\Physics\MatMN.h" />
     <ClInclude Include="src\Physics\Particle.h" />
-    <ClInclude Include="src\Physics\Pig.h" />
-    <ClInclude Include="src\Physics\Pouch.h" />
     <ClInclude Include="src\Physics\Shape.h" />
-    <ClInclude Include="src\Physics\Slingshot.h" />
     <ClInclude Include="src\Physics\Vec2.h" />
     <ClInclude Include="src\Physics\VecN.h" />
     <ClInclude Include="src\Physics\World.h" />

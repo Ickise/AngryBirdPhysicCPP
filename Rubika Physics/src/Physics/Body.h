@@ -35,13 +35,6 @@ struct Body {
     // Coefficient of friction
     float friction;
 
-    bool detectsCollision = true;
-    bool applyGravity = true;
-
-    bool m_bPendingDelete = false;
-
-    float m_fCollisionThreshold;
-
     // Pointer to the shape/geometry of this rigid body
     Shape* shape = nullptr;
 
@@ -49,8 +42,7 @@ struct Body {
     SDL_Texture* texture = nullptr;
 
     Body(const Shape& shape, float x, float y, float mass);
-    Body(const Shape& shape, float x, float y, float mass, float threshold);
-    virtual ~Body();
+    ~Body();
 
     bool IsStatic() const;
 
@@ -67,8 +59,7 @@ struct Body {
     void IntegrateLinear(float dt);
     void IntegrateAngular(float dt);
 
-    virtual void Update(float dt);
-    virtual void ApplyAboveThresholdLogic(std::vector<Body*>& bodies);
+    void Update(float dt);
 };
 
 #endif

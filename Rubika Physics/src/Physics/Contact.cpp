@@ -1,5 +1,6 @@
 #include "Contact.h"
-#include <iostream>
+
+#include <algorithm>
 
 void Contact::ResolvePenetration() {
     if (a->IsStatic() && b->IsStatic()) {
@@ -7,15 +8,12 @@ void Contact::ResolvePenetration() {
     }
 
     float da = depth / (a->invMass + b->invMass) * a->invMass;
-    float db = depth / (a->invMass + b->invMass) * b->invMass;
+    float db = depth / (b->invMass + a->invMass) * b->invMass;
 
     a->position -= normal * da;
     b->position += normal * db;
-
-    // 
 }
 
-///////////////////////////////////////////////////////////////////////////////
 // Resolves the collision using the impulse method
 ///////////////////////////////////////////////////////////////////////////////
 void Contact::ResolveCollision() {
@@ -42,14 +40,18 @@ void Contact::ResolveCollision() {
         rb.Cross(normal) * rb.Cross(normal) * b->invI); 
     Vec2 jN = impulseDirectionN * impulseMagnitudeN;
     
-
     // Now we proceed to calculate the collision impulse along the tangent
     Vec2 tangent = normal.Normal();
     float vrelDotTangent = vrel.Dot(tangent);
     const Vec2 impulseDirectionT = tangent;
-    const float impulseMagnitudeT = f * -(1 + e) * vrelDotTangent / ((a->invMass + b->invMass) + 
+    float impulseMagnitudeT = f * -(1 + e) * vrelDotTangent / ((a->invMass + b->invMass) + 
         ra.Cross(tangent) * ra.Cross(tangent) * a->invI +
         rb.Cross(tangent) * rb.Cross(tangent) * b->invI);
+
+    // Apply Coulomb friction limit
+    //float maxFriction = f * std::abs(impulseMagnitudeN);
+    //impulseMagnitudeT = std::clamp(impulseMagnitudeT, -maxFriction, maxFriction);
+    
     Vec2 jT = impulseDirectionT * impulseMagnitudeT;
 
     // Calculate the final impulse j combining normal and tangent impulses
