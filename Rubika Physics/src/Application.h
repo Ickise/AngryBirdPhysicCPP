@@ -10,6 +10,7 @@ class Application {
         bool debug = false;
         bool running = false;
         World* world;
+        SDL_Texture* m_backgroundTexture;
 
     public:
         Application() = default;
@@ -20,6 +21,7 @@ class Application {
         void Update();
         void Render();
         void Destroy();
+        void Reset();
 };
 
 #endif

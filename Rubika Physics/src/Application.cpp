@@ -9,10 +9,9 @@
 #include <SDL.h>
 #include <SDL_image.h>
 
-SDL_Texture* m_BackgroundTexture = nullptr;
+#include "Physics/Slingshot.h"
 
-static Bird* mp_Bird = nullptr;
-static Vec2 m_SlingshotOrigin;
+#define CIRCLE_RADIUS 30
 
 bool Application::IsRunning() {
     return running;
@@ -24,18 +23,19 @@ bool Application::IsRunning() {
 void Application::Setup() {
     running = Graphics::OpenWindow();
 
-    m_SlingshotOrigin = Vec2(Graphics::Width() / 2.0 - 600, Graphics::Height() / 2 + 100);
-    // I create a surface to load the image with IMG_Load
     SDL_Surface* surface = IMG_Load("assets/angrybirds/background.png");
+    m_backgroundTexture = SDL_CreateTextureFromSurface(Graphics::renderer, surface);
 
-    // I convert it into a texture to be used by the renderer
-    m_BackgroundTexture = SDL_CreateTextureFromSurface(Graphics::renderer, surface);
-
-    // I free the surface as it is no longer needed
-    SDL_FreeSurface(surface); 
+    SDL_FreeSurface(surface);
     
     // Create a physics world with gravity of -9.8 m/s2
     world = new World(-9.8);
+
+    Bird* bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 30);
+    world->AddBody(bird);
+
+    world->m_slingshot = new Slingshot(bird, 150.f, 200.f, 5000.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
+    world->m_slingshot->Init();
     
     // Add a floor and walls to contain objects
     Body* floor = new Body(BoxShape(Graphics::Width(), 200), Graphics::Width() / 2.0, Graphics::Height() - 180, 0.0);
@@ -48,8 +48,6 @@ void Application::Setup() {
     world->AddBody(floor);
     world->AddBody(leftWall);
     world->AddBody(rightWall);
-
-    mp_Bird = new Bird(m_SlingshotOrigin.x, m_SlingshotOrigin.y, 25, world);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -68,33 +66,44 @@ void Application::Input() {
                     running = false;
                 if (event.key.keysym.sym == SDLK_d)
                     debug = !debug;
+                if (event.key.keysym.sym == SDLK_SPACE) 
+                {
+                world->m_slingshot->m_bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 20);
+                world->AddBody(world->m_slingshot->m_bird);
+                world->m_slingshot->m_isLaunching = false;
+                 }
+                if (event.key.keysym.sym == SDLK_r)
+                Reset();
                 break;
             case SDL_MOUSEBUTTONDOWN:
                 if (event.button.button == SDL_BUTTON_LEFT) {
-                    mp_Bird->StartDrag();
-                }
-                if (event.button.button == SDL_BUTTON_RIGHT) {
                     int x, y;
                     SDL_GetMouseState(&x, &y);
-                    Body* box = new Body(BoxShape(60, 60), x, y, 1.0);
-                    box->SetTexture("assets/angrybirds/wood-box.png");
-                    box->restitution = 0.05;
-                    world->AddBody(box);
+                    float d = (Vec2(x, y) - world->m_slingshot->m_bird->position).Magnitude();
+                    CircleShape* bird = (CircleShape*)world->m_slingshot->m_bird->shape;
+                    if (d < bird->radius && !world->m_slingshot->m_bird->m_isLaunched) {
+                        world->m_slingshot->StartDragging();
+                    }
+
                 }
-                break;
-	        case SDL_MOUSEMOTION:
-                if(mp_Bird)
-                {
-                    int x, y;
-                    SDL_GetMouseState(&x, &y);
-                    mp_Bird->DragTo(Vec2(x, y), m_SlingshotOrigin, 100.0f);
-                }
+            break;
         case SDL_MOUSEBUTTONUP:
-            if(event.button.button == SDL_BUTTON_LEFT && mp_Bird)
-            {
-                mp_Bird->Release(m_SlingshotOrigin);
+            if (event.button.button == SDL_BUTTON_LEFT) {
+                int x, y;
+                SDL_GetMouseState(&x, &y);
+                if (world->m_slingshot->m_isDragging && !world->m_slingshot->m_isLaunching) {
+                    world->m_slingshot->LaunchBird();
+                }
+
             }
-	            break;
+            break;
+        case SDL_MOUSEMOTION:
+            int x, y;
+            SDL_GetMouseState(&x, &y);
+            if (world->m_slingshot->m_isDragging && !world->m_slingshot->m_isLaunching) {
+                world->m_slingshot->Drag(x, y);
+            }
+            break;
         }
     }
 }
@@ -104,6 +113,7 @@ void Application::Input() {
 ///////////////////////////////////////////////////////////////////////////////
 void Application::Update() {
     Graphics::ClearScreen(0xFF222222);
+
     
     // Wait some time until the reach the target frame time in milliseconds
     static int timePreviousFrame;
@@ -115,8 +125,6 @@ void Application::Update() {
     float deltaTime = (SDL_GetTicks() - timePreviousFrame) / 1000.0f;
     if (deltaTime > 0.016)
         deltaTime = 0.016;
-
-    if (mp_Bird) mp_Bird->Update(deltaTime);
 
     // Set the time of the current frame to be used in the next one
     timePreviousFrame = SDL_GetTicks();
@@ -131,11 +139,7 @@ void Application::Update() {
 void Application::Render() {
     Graphics::ClearScreen(0xFF222222);
 
-    // Draw background in Render function so it is always at the back
-    Graphics::DrawTexture(Graphics::Width() / 2.0, Graphics::Height() / 2.0, Graphics::Width(), Graphics::Height(), 0, m_BackgroundTexture);
-
-    if (mp_Bird) mp_Bird->Render(debug);
-    
+    Graphics::DrawTexture(Graphics::Width() / 2.0, Graphics::Height() / 2.0, Graphics::Width(), Graphics::Height(), 0, m_backgroundTexture);
     // Draw all bodies
     for (auto body: world->GetBodies()) {
         if (body->shape->GetType() == CIRCLE) {
@@ -180,4 +184,16 @@ void Application::Render() {
 void Application::Destroy() {
     delete world;
     Graphics::CloseWindow();
+}
+
+void Application::Reset() {
+    delete world;
+
+    world = new World(-9.8);
+
+    Bird* bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 30);
+    world->AddBody(bird);
+
+    world->m_slingshot = new Slingshot(bird, 150.f, 200.f, 5000.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
+    world->m_slingshot->Init();
 }

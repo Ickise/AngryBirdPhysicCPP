@@ -1,6 +1,7 @@
 ﻿#include "Slingshot.h"
 #include "Bird.h"
 #include "../Graphics.h"
+#include <cmath>
 
 Slingshot::Slingshot(Bird* bird, float maxRange, float maxStretch, float strength, Vec2 initialPosition, Vec2 anchorRight, Vec2 anchorLeft, float cableWidth)
 {
@@ -51,13 +52,8 @@ void Slingshot::LaunchBird()
     m_bird->m_isDragged = false;
     m_bird->velocity = Vec2(0, 0);
     Vec2 stretch = m_initialPosition - m_bird->position;
-    if (stretch.Magnitude() > m_strength)
-    {
-        stretch = stretch.Normalize() * m_strength;
-    }
-    Vec2 launchForce = stretch * m_strength;
-    m_bird->Launch(launchForce);
-    m_bird->mass = 1.0f; // Reset the mass to its original value
+    m_bird->Launch(stretch * m_strength);
+    m_isLaunching = true;
 }
 
 void Slingshot::HandleBird()
@@ -70,9 +66,25 @@ void Slingshot::HandleBird()
 
 void Slingshot::DrawCables()
 {
-    // Right cable
-    Graphics::DrawLine(m_anchorRight.x, m_anchorRight.y, m_bird->position.x + m_cableWidth / 2, m_bird->position.y, m_cableWidth);
+    auto drawLine = [&](const Vec2& a, const Vec2& b, Uint32 col)
+    {
+        Vec2 dir = b - a;
+        float length = std::sqrt(dir.x * dir.x + dir.y * dir.y);
+        if (length == 0) return;
 
-    // Left cable
-    Graphics::DrawLine(m_anchorLeft.x, m_anchorLeft.y, m_bird->position.x - m_cableWidth / 2, m_bird->position.y, m_cableWidth);
+        dir.x /= length;
+        dir.y /= length;
+
+        for (float i = 0; i < length; i += 1.0f)
+        {
+            int px = static_cast<int>(a.x + dir.x * i);
+            int py = static_cast<int>(a.y + dir.y * i);
+
+            Graphics::DrawFillRect(px, py, static_cast<int>(m_cableWidth), static_cast<int>(m_cableWidth), col);
+        }
+    };
+
+    drawLine(m_anchorLeft, m_initialPosition, 0xFF000000);
+    drawLine(m_anchorRight, m_initialPosition, 0xFF000000);
+    drawLine(m_initialPosition, m_initialPosition, 0xFFFF0000);
 }

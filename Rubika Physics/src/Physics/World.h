@@ -4,6 +4,8 @@
 #include "./Body.h"
 #include <vector>
 
+class Slingshot;
+
 class World {
     private:
         float G = 9.8;
@@ -13,6 +15,8 @@ class World {
 
 
     public:
+        Slingshot* m_slingshot;
+
         World(float gravity);
         ~World();
 
