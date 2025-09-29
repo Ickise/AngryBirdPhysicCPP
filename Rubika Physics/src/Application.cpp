@@ -12,7 +12,7 @@
 SDL_Texture* m_BackgroundTexture = nullptr;
 
 static Bird* mp_Bird = nullptr;
-static Vec2 m_SlingshotOrigin(450, Graphics::Height() + 900);
+static Vec2 m_SlingshotOrigin;
 
 bool Application::IsRunning() {
     return running;
@@ -24,6 +24,7 @@ bool Application::IsRunning() {
 void Application::Setup() {
     running = Graphics::OpenWindow();
 
+    m_SlingshotOrigin = Vec2(Graphics::Width() / 2.0 - 600, Graphics::Height() / 2 + 100);
     // I create a surface to load the image with IMG_Load
     SDL_Surface* surface = IMG_Load("assets/angrybirds/background.png");
 
