@@ -16,6 +16,7 @@ Body::Body(const Shape& shape, float x, float y, float mass) {
     this->restitution = 1.0;
     this->friction = 0.7;
     this->mass = mass;
+    this->m_fCollisionThreshold = 0.f;
     if (mass != 0.0) {
         this->invMass = 1.0 / mass;
     } else {
@@ -27,13 +28,43 @@ Body::Body(const Shape& shape, float x, float y, float mass) {
     } else {
         this->invI = 0.0;
     }
-    std::cout << "Body constructor called!" << std::endl;
+    //std::cout << "Body constructor called!" << std::endl;
+}
+
+Body::Body(const Shape& shape, float x, float y, float mass, float threshold) {
+    this->shape = shape.Clone();
+    this->position = Vec2(x, y);
+    this->velocity = Vec2(0, 0);
+    this->acceleration = Vec2(0, 0);
+    this->rotation = 0.0;
+    this->angularVelocity = 0.0;
+    this->angularAcceleration = 0.0;
+    this->sumForces = Vec2(0, 0);
+    this->sumTorque = 0.0;
+    this->restitution = 1.0;
+    this->friction = 0.7;
+    this->mass = mass;
+    this->m_fCollisionThreshold = threshold;
+    if (mass != 0.0) {
+        this->invMass = 1.0 / mass;
+    }
+    else {
+        this->invMass = 0.0;
+    }
+    I = shape.GetMomentOfInertia() * mass;
+    if (I != 0.0) {
+        this->invI = 1.0 / I;
+    }
+    else {
+        this->invI = 0.0;
+    }
+    //std::cout << "Body constructor called!" << std::endl;
 }
 
 Body::~Body() {
     delete shape;
     SDL_DestroyTexture(texture);
-    std::cout << "Body destructor called!" << std::endl;
+    //std::cout << "Body destructor called!" << std::endl;
 }
 
 void Body::SetTexture(const char* textureFileName) {
@@ -50,6 +81,7 @@ bool Body::IsStatic() const {
 }
 
 void Body::AddForce(const Vec2& force) {
+    
     sumForces += force;
 }
 
@@ -121,3 +153,6 @@ void Body::Update(float dt) {
     IntegrateAngular(dt);
     shape->UpdateVertices(rotation, position);
 }
+
+void Body::ApplyAboveThresholdLogic(std::vector<Body*>& bodies)
+{}

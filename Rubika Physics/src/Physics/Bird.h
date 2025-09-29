@@ -1,26 +1,15 @@
-﻿// Bird.h
 #pragma once
-#include "Body.h"
-#include "World.h"
-#include "Vec2.h"
-#include <vector>
-
-class Bird {
+#include "./Body.h"
+class Bird : public Body
+{
 public:
-    Bird(float x, float y, float radius, World* world);
-    ~Bird();
 
-    void StartDrag();
-    void DragTo(const Vec2& mousePos, const Vec2& slingshotOrigin, float maxDist);
-    void Release(const Vec2& slingshotOrigin);
-    void Update(float dt);
-    void Render(bool debug);
+    bool m_bLaunched = false;
 
-    Body* GetBody() { return body; }
+    Bird(const Shape& shape, float x, float y, float mass);
 
-private:
-    Body* body;
-    bool dragging = false;
-    bool launched = false;
-    std::vector<Vec2> trail;
+    void Launch(Vec2 force);
+
+    void Update(float dt) override;
 };
+
