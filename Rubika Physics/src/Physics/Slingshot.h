@@ -7,31 +7,27 @@ class Bird;
 class Slingshot
 {
 public:
-    Bird* m_bird;
-
-    bool m_isLaunching;
-    bool m_isDragging;
-    
-    Slingshot(Bird* bird, float maxRange, float strength, float resistance, Vec2 initialPosition, Vec2 anchorRight, Vec2 anchorLeft, float cableWidth);
+    Slingshot(Bird* bird, float maxRange, float strength, Vec2 initialPosition, Vec2 anchorRight, Vec2 anchorLeft, float cableWidth);
     ~Slingshot();
-
-    void Init();
+    
     void Update(float deltaTime);
     void StartDragging();
     void Drag(int x, int y);
     void LaunchBird();
 
+    Bird* m_bird;
+
+    bool m_isDragging = false;
+
 private:
+    void DrawCables();
+
 	float m_maxRange;
     float m_strength;
-	float m_resistance;
+    float m_cableWidth;
 
     Vec2 m_initialPosition;
     Vec2 m_anchorRight;
     Vec2 m_anchorLeft;
     
-    float m_cableWidth;
-
-    void HandleBird();
-    void DrawCables();
 };

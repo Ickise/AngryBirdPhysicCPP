@@ -34,8 +34,7 @@ void Application::Setup() {
     Bird* bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 30);
     world->AddBody(bird);
 
-    world->m_slingshot =new Slingshot(bird, 150.f, 200.f, 5000.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
-    world->m_slingshot->Init();
+    world->m_slingshot = new Slingshot(bird, 150.f, 200.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
     
     // Add a floor and walls to contain objects
     Body* floor = new Body(BoxShape(Graphics::Width(), 200), Graphics::Width() / 2.0, Graphics::Height() - 180, 0.0);
@@ -71,7 +70,6 @@ void Application::Input() {
                     world->m_slingshot->m_bird->m_bPendingDelete = true;
                     world->m_slingshot->m_bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 20);
                     world->AddBody(world->m_slingshot->m_bird);
-                    world->m_slingshot->m_isLaunching = false;
                  }
                 if (event.key.keysym.sym == SDLK_r)
                     Reset();
@@ -85,14 +83,13 @@ void Application::Input() {
                     if (d < bird->radius && !world->m_slingshot->m_bird->m_isLaunched) {
                         world->m_slingshot->StartDragging();
                     }
-
                 }
             break;
         case SDL_MOUSEBUTTONUP:
             if (event.button.button == SDL_BUTTON_LEFT) {
                 int x, y;
                 SDL_GetMouseState(&x, &y);
-                if (world->m_slingshot->m_isDragging && !world->m_slingshot->m_isLaunching) {
+                if (world->m_slingshot->m_isDragging && !world->m_slingshot->m_bird->m_isLaunched) {
                     world->m_slingshot->LaunchBird();
                 }
             }
@@ -100,7 +97,7 @@ void Application::Input() {
         case SDL_MOUSEMOTION:
             int x, y;
             SDL_GetMouseState(&x, &y);
-            if (world->m_slingshot->m_isDragging && !world->m_slingshot->m_isLaunching) {
+            if (world->m_slingshot->m_isDragging && !world->m_slingshot->m_bird->m_isLaunched) {
                 world->m_slingshot->Drag(x, y);
             }
             break;
@@ -185,6 +182,5 @@ void Application::Reset() {
     Bird* bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 30);
     world->AddBody(bird);
 
-    world->m_slingshot = new Slingshot(bird, 150.f, 200.f, 5000.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
-    world->m_slingshot->Init();
+    world->m_slingshot = new Slingshot(bird, 150.f, 200.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
 }
