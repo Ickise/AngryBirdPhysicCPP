@@ -110,6 +110,8 @@ void Application::Input() {
 ///////////////////////////////////////////////////////////////////////////////
 void Application::Update() {
     Graphics::ClearScreen(0xFF222222);
+
+    Graphics::DrawTexture(Graphics::Width() / 2.0, Graphics::Height() / 2.0, Graphics::Width(), Graphics::Height(), 0, m_backgroundTexture);
     
     // Wait some time until the reach the target frame time in milliseconds
     static int timePreviousFrame;
@@ -133,10 +135,6 @@ void Application::Update() {
 // Render function (called several times per second to draw objects)
 ///////////////////////////////////////////////////////////////////////////////
 void Application::Render() {
-    Graphics::ClearScreen(0xFF222222);
-
-    Graphics::DrawTexture(Graphics::Width() / 2.0, Graphics::Height() / 2.0, Graphics::Width(), Graphics::Height(), 0, m_backgroundTexture);
-
     // Draw all bodies
     for (auto body: world->GetBodies()) {
         if (body->shape->GetType() == CIRCLE) {

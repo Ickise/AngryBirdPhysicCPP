@@ -11,7 +11,7 @@ Bird::Bird(const Shape& shape, float x, float y, float mass)
 
 void Bird::Launch(Vec2 force)
 {
-    sumForces = Vec2(0, 0);
+    ClearForces();
     m_isLaunched = true;
     detectsCollision = true;
     ApplyImpulse(force);

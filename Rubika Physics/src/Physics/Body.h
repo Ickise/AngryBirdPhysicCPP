@@ -49,7 +49,7 @@ struct Body {
     SDL_Texture* texture = nullptr;
 
     Body(const Shape& shape, float x, float y, float mass);
-    ~Body();
+    virtual ~Body();
 
     bool IsStatic() const;
 

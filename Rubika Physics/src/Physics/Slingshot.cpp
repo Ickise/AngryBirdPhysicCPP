@@ -43,19 +43,25 @@ void Slingshot::Drag(int x, int y) {
 
 void Slingshot::LaunchBird()
 {
-    m_isDragging = false;
-    m_bird->m_isDragged = false;
-    m_bird->velocity = Vec2(0, 0);
-    
-    Vec2 stretch = m_initialPosition - m_bird->position;
-    m_bird->Launch(stretch * m_strength);
+    if (!m_bird || m_bird->m_isLaunched) return;
 
-    m_bird->mass = 1.0f;
+    m_bird->m_isLaunched = true;
+    m_bird->mass = 30.f;
+    
+    Vec2 launchVector = m_initialPosition - m_bird->position;
+
+    launchVector.x *= 0.8f;  
+    launchVector.y *= 1.2f;
+
+    Vec2 impulse = launchVector * m_strength;
+    m_bird->ApplyImpulse(impulse);
+
+    m_isDragging = false;
 }
 
 void Slingshot::DrawCables()
 {
-    if (!m_bird) return;
+    if (m_bird->m_isLaunched) return;
     
     auto drawLine = [&](const Vec2& a, const Vec2& b, Uint32 col)
     {
