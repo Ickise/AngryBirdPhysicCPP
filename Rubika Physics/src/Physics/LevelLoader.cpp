@@ -3,12 +3,15 @@
 #include "../Graphics.h"
 #include "Bird.h"
 #include "Slingshot.h"
+#include "Pig.h"
 
 #define BOX_SIZE 50
 #define BOX_MASS 30
 #define CIRCLE_RADIUS 30
 #define BIRD_MASS 30
 #define PIG_MASS 50
+#define PIG_PATH "assets/angrybirds/pig-1.png"
+#define WOODBOX_PATH "assets/angrybirds/wood-box.png"
 
 void LevelLoader::LoadLevel(World* world) {
     world->AddBody(EntityFactory::CreateBox(Graphics::Width(), 200, Graphics::Width() / 2.0f, Graphics::Height() - 110, 
@@ -31,9 +34,9 @@ void LevelLoader::LoadLevel(World* world) {
         10.f
     );
 
-    world->AddBody(EntityFactory::CreatePig(900, Graphics::Height() - 250, PIG_MASS, 0.1f, CIRCLE_RADIUS, "assets/angrybirds/pig.png"));
-    world->AddBody(EntityFactory::CreatePig(960, Graphics::Height() - 250, PIG_MASS, 0.1f, CIRCLE_RADIUS, "assets/angrybirds/pig.png"));
+    world->AddBody(EntityFactory::CreatePig(900, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, PIG_PATH));
+    world->AddBody(EntityFactory::CreatePig(960, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, PIG_PATH));
 
-    world->AddBody(EntityFactory::CreateBox(BOX_SIZE, BOX_SIZE, 900, Graphics::Height() - 310, BOX_MASS, 0.1f, "assets/angrybirds/wood-box.png"));
-    world->AddBody(EntityFactory::CreateBox(BOX_SIZE, BOX_SIZE, 960, Graphics::Height() - 310, BOX_MASS, 0.1f, "assets/angrybirds/wood-box.png"));
+    world->AddBody(EntityFactory::CreateBox(BOX_SIZE, BOX_SIZE, 900, Graphics::Height() - 250, BOX_MASS, 0.1f, WOODBOX_PATH));
+    world->AddBody(EntityFactory::CreateBox(BOX_SIZE, BOX_SIZE, 960, Graphics::Height() - 250, BOX_MASS, 0.1f, WOODBOX_PATH));
 }

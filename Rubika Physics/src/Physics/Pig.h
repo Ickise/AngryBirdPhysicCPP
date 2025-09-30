@@ -12,5 +12,5 @@ public:
 
     bool m_isDefeated = false;
 
-    Pig(const Shape& shape, float x, float y, float mass, float maxHp, float damageThreshold);
+    Pig(const Shape& shape, float x, float y, float mass, float resitution, float maxHp);
 };

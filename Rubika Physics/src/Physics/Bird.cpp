@@ -4,7 +4,6 @@
 Bird::Bird(const Shape& shape, float x, float y, float mass, float restitution)
     : Body(shape, x, y, mass)
 {
-    SetTexture("assets/angrybirds/bird-red.png");
     this->restitution = restitution;
     detectsCollision = true;
 }

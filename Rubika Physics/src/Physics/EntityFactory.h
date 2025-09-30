@@ -5,6 +5,7 @@
 #include <string>
 
 class Bird;
+class Pig;
 
 class EntityFactory {
 public:
@@ -12,7 +13,7 @@ public:
     static Body* CreateBox(float width, float height, float x, float y, float mass, float restitution, const std::string& texturePath);
 
     static Bird* CreateBird(float x, float y, float mass, float restitution, float radius, const std::string& texturePath);
-    static Body* CreatePig(float x, float y, float mass, float restitution, float radius, const std::string& texturePath);
+    static Pig* CreatePig(float x, float y, float mass, float restitution, float radius, const std::string& texturePath);
 };
 
 #endif

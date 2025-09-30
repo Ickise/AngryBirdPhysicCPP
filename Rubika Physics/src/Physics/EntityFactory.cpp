@@ -1,6 +1,7 @@
 ﻿#include "EntityFactory.h"
 
 #include "Bird.h"
+#include "Pig.h"
 
 Body* EntityFactory::CreateCircle(float radius, float x, float y, float mass, float restitution, const std::string& texturePath) {
     Body* body = new Body(CircleShape(radius), x, y, mass);
@@ -21,9 +22,8 @@ Bird* EntityFactory::CreateBird(float x, float y, float mass, float restitution,
     if (!texturePath.empty()) bird->SetTexture(texturePath.c_str());
     return bird;
 }
-Body* EntityFactory::CreatePig(float x, float y, float mass, float restitution, float radius, const std::string& texturePath) {
-    Body* pig = new Body(CircleShape(radius), x, y, mass);
-    pig->restitution = restitution;
+Pig* EntityFactory::CreatePig(float x, float y, float mass, float restitution, float radius, const std::string& texturePath) {
+    Pig* pig = new Pig(CircleShape(radius), x, y, mass, restitution, 2);
     if (!texturePath.empty()) pig->SetTexture(texturePath.c_str());
     return pig;
 }
