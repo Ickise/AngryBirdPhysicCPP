@@ -3,6 +3,8 @@
 #include <limits>
 
 bool CollisionDetection::IsColliding(Body* a, Body* b, Contact& contact) {
+    if (!a->detectsCollision || !b->detectsCollision) return false;
+    
     bool aIsCircle = a->shape->GetType() == CIRCLE;
     bool bIsCircle = b->shape->GetType() == CIRCLE;
     bool aIsPolygon = a->shape->GetType() == POLYGON || a->shape->GetType() == BOX;
@@ -27,8 +29,8 @@ bool CollisionDetection::IsCollidingCircleCircle(Body* a, Body* b, Contact& cont
     CircleShape* aShape = (CircleShape*)a->shape;
     CircleShape* bShape = (CircleShape*)b->shape;
 
-    const Vec2 ab = b->position - a->position;
     const float radiusSum = aShape->radius + bShape->radius;
+    const Vec2 ab = b->position - a->position;
 
     bool isColliding = ab.MagnitudeSquared() <= radiusSum * radiusSum;
     
@@ -44,10 +46,9 @@ bool CollisionDetection::IsCollidingCircleCircle(Body* a, Body* b, Contact& cont
     contact.normal = ab;
     contact.normal.Normalize();
     
-    contact.start = b->position - contact.normal * bShape->radius;
-    contact.end = a->position + contact.normal * aShape->radius;
-    
-    contact.depth = (contact.end - contact.start).Magnitude();
+    contact.start = b->position - ab.UnitVector() * bShape->radius;
+    contact.end = a->position + ab.UnitVector() * aShape->radius;
+    contact.depth = (contact.start - contact.end).Magnitude();
     
     return true;
 }
@@ -81,16 +82,16 @@ bool CollisionDetection::IsCollidingPolygonPolygon(Body* a, Body* b, Contact& co
     // This gives us the minimum translation vector (MTV)
     if (abSeparation > baSeparation)
     {
-        contact.depth = -abSeparation;
         contact.normal = aAxis;
+        contact.depth = -abSeparation;
         // or contact.normal = aAxis.Normal();
         contact.start = aPoint;
         contact.end = contact.start + contact.normal * contact.depth;
     }
     else
     {
-        contact.depth = -baSeparation;
         contact.normal = -bAxis;
+        contact.depth = -baSeparation;
         // or contact.normal = -bAxis.Normal();
         contact.start = bPoint - contact.normal * contact.depth;
         contact.end = bPoint;
@@ -100,8 +101,8 @@ bool CollisionDetection::IsCollidingPolygonPolygon(Body* a, Body* b, Contact& co
 
 bool CollisionDetection::IsCollidingPolygonCircle(Body* polygon, Body* circle, Contact& contact) {
 
-    const PolygonShape* polygonShape = (PolygonShape*) polygon->shape;
-    const CircleShape* circleShape = (CircleShape*) circle->shape;
+    const PolygonShape* polygonShape = (PolygonShape*)polygon->shape;
+    const CircleShape* circleShape = (CircleShape*)circle->shape;
     bool isOutside = false;
     float distanceCircleEdge = std::numeric_limits<float>::lowest();
     Vec2 minCurVertex, minNextVertex;
@@ -153,8 +154,8 @@ bool CollisionDetection::IsCollidingPolygonCircle(Body* polygon, Body* circle, C
             {
                 contact.a = polygon;
                 contact.b = circle;
-                contact.depth = circleShape->radius - v1.Magnitude();
                 contact.normal = v1.Normalize();
+                contact.depth = circleShape->radius - v1.Magnitude();
                 contact.start = circle->position + (contact.normal * -circleShape->radius);
                 contact.end = contact.start + contact.normal*contact.depth;
             }
@@ -176,8 +177,8 @@ bool CollisionDetection::IsCollidingPolygonCircle(Body* polygon, Body* circle, C
                     // collision in region B
                     contact.a = polygon;
                     contact.b = circle;
-                    contact.depth = circleShape->radius - v1.Magnitude();
                     contact.normal = v1.Normalize();
+                    contact.depth = circleShape->radius - v1.Magnitude();
                     contact.start = circle->position + (contact.normal * -circleShape->radius);
                     contact.end = contact.start + contact.normal * contact.depth;
                 }
@@ -194,8 +195,8 @@ bool CollisionDetection::IsCollidingPolygonCircle(Body* polygon, Body* circle, C
                     // collision in region C
                     contact.a = polygon;
                     contact.b = circle;
-                    contact.depth = circleShape->radius - distanceCircleEdge;
                     contact.normal = (minNextVertex - minCurVertex).Normal();
+                    contact.depth = circleShape->radius - distanceCircleEdge;
                     contact.start = circle->position - contact.normal * circleShape->radius;
                     contact.end = contact.start + contact.normal * contact.depth;
                 }
@@ -207,8 +208,8 @@ bool CollisionDetection::IsCollidingPolygonCircle(Body* polygon, Body* circle, C
         // The circle center is already inside the polygon
         contact.a = polygon;
         contact.b = circle;
-        contact.depth = circleShape->radius - distanceCircleEdge;
         contact.normal = (minNextVertex - minCurVertex).Normal();
+        contact.depth = circleShape->radius - distanceCircleEdge;
         contact.start = circle->position - contact.normal * circleShape->radius;
         contact.end = contact.start + contact.normal * contact.depth;
     }

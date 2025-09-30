@@ -35,6 +35,13 @@ struct Body {
     // Coefficient of friction
     float friction;
 
+    bool detectsCollision = true;
+    bool applyGravity = true;
+
+    bool m_bPendingDelete = false;
+
+    float m_collisionThreshold;
+    
     // Pointer to the shape/geometry of this rigid body
     Shape* shape = nullptr;
 

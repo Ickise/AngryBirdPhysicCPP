@@ -8,7 +8,7 @@ class Slingshot;
 
 class World {
     private:
-        float G = 9.8;
+        float m_gravity = 9.8;
         std::vector<Body*> bodies;
         std::vector<Vec2> forces;
         std::vector<float> torques;

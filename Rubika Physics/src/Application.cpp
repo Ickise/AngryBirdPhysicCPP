@@ -34,7 +34,7 @@ void Application::Setup() {
     Bird* bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 30);
     world->AddBody(bird);
 
-    world->m_slingshot = new Slingshot(bird, 150.f, 200.f, 5000.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
+    world->m_slingshot =new Slingshot(bird, 150.f, 200.f, 5000.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
     world->m_slingshot->Init();
     
     // Add a floor and walls to contain objects
@@ -68,12 +68,13 @@ void Application::Input() {
                     debug = !debug;
                 if (event.key.keysym.sym == SDLK_SPACE) 
                 {
-                world->m_slingshot->m_bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 20);
-                world->AddBody(world->m_slingshot->m_bird);
-                world->m_slingshot->m_isLaunching = false;
+                    world->m_slingshot->m_bird->m_bPendingDelete = true;
+                    world->m_slingshot->m_bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 20);
+                    world->AddBody(world->m_slingshot->m_bird);
+                    world->m_slingshot->m_isLaunching = false;
                  }
                 if (event.key.keysym.sym == SDLK_r)
-                Reset();
+                    Reset();
                 break;
             case SDL_MOUSEBUTTONDOWN:
                 if (event.button.button == SDL_BUTTON_LEFT) {
@@ -94,7 +95,6 @@ void Application::Input() {
                 if (world->m_slingshot->m_isDragging && !world->m_slingshot->m_isLaunching) {
                     world->m_slingshot->LaunchBird();
                 }
-
             }
             break;
         case SDL_MOUSEMOTION:
@@ -113,7 +113,6 @@ void Application::Input() {
 ///////////////////////////////////////////////////////////////////////////////
 void Application::Update() {
     Graphics::ClearScreen(0xFF222222);
-
     
     // Wait some time until the reach the target frame time in milliseconds
     static int timePreviousFrame;
@@ -140,6 +139,7 @@ void Application::Render() {
     Graphics::ClearScreen(0xFF222222);
 
     Graphics::DrawTexture(Graphics::Width() / 2.0, Graphics::Height() / 2.0, Graphics::Width(), Graphics::Height(), 0, m_backgroundTexture);
+
     // Draw all bodies
     for (auto body: world->GetBodies()) {
         if (body->shape->GetType() == CIRCLE) {
@@ -152,19 +152,10 @@ void Application::Render() {
         }
         if (body->shape->GetType() == BOX) {
             BoxShape* boxShape = (BoxShape*) body->shape;
-            if (!debug && body->texture) {
+            if (!debug && body->texture)
                 Graphics::DrawTexture(body->position.x, body->position.y, boxShape->width, boxShape->height, body->rotation, body->texture);
-            } else {
-                if (body->isColliding)
-                {
-                    Graphics::DrawPolygon(body->position.x, body->position.y, boxShape->worldVertices, 0xFFFF0000);
-                }
-                else
-                {
-                    Graphics::DrawPolygon(body->position.x, body->position.y, boxShape->worldVertices, 0xFF00FF00);
-                }
-              
-            }
+            else if (debug)
+                Graphics::DrawPolygon(body->position.x, body->position.y, boxShape->worldVertices, body->isColliding ? 0xFF0000FF : 0xFF00FF00);
         }
         if (body->shape->GetType() == POLYGON) {
             PolygonShape* polygonShape = (PolygonShape*) body->shape;

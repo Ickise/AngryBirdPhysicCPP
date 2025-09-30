@@ -3,10 +3,12 @@
 #include "../Graphics.h"
 #include <cmath>
 
-Slingshot::Slingshot(Bird* bird, float maxRange, float maxStretch, float strength, Vec2 initialPosition, Vec2 anchorRight, Vec2 anchorLeft, float cableWidth)
+Slingshot::Slingshot(Bird* bird, float maxRange, float strength, float resistance, Vec2 initialPosition, Vec2 anchorRight, Vec2 anchorLeft, float cableWidth)
 {
     m_bird = bird;
+    m_maxRange = maxRange;
     m_strength = strength;
+    m_resistance = resistance;
     m_initialPosition = initialPosition;
     m_anchorRight = anchorRight;
     m_anchorLeft = anchorLeft;
@@ -38,9 +40,9 @@ void Slingshot::Drag(int x, int y) {
     Vec2 newPosition = Vec2(x, y);
     Vec2 maxPosition = newPosition - m_initialPosition;
 
-    if (maxPosition.Magnitude() > m_strength)
+    if (maxPosition.Magnitude() > m_maxRange)
     {
-        newPosition = m_initialPosition + maxPosition.Normalize() * m_strength;
+        newPosition = m_initialPosition + maxPosition.Normalize() * m_maxRange;
     }
 
     m_bird->position = newPosition;
@@ -58,14 +60,21 @@ void Slingshot::LaunchBird()
 
 void Slingshot::HandleBird()
 {
-    if (m_bird->m_isDragged)
-    {
-        m_bird->velocity = Vec2(0, 0);
+    Vec2 springStrength = this->m_initialPosition - m_bird->position;
+    Vec2 scaledTension = springStrength * m_resistance;
+    Vec2 dampedV = m_bird->velocity * -1000;
+
+    m_bird->AddForce(scaledTension + dampedV);
+
+    if (!m_bird->m_isLaunched) {
+        m_bird->position = m_bird->position;
     }
 }
 
 void Slingshot::DrawCables()
 {
+    if (!m_bird) return;
+    
     auto drawLine = [&](const Vec2& a, const Vec2& b, Uint32 col)
     {
         Vec2 dir = b - a;
@@ -84,7 +93,7 @@ void Slingshot::DrawCables()
         }
     };
 
-    drawLine(m_anchorLeft, m_initialPosition, 0xFF000000);
-    drawLine(m_anchorRight, m_initialPosition, 0xFF000000);
-    drawLine(m_initialPosition, m_initialPosition, 0xFFFF0000);
+    drawLine(m_anchorLeft, m_bird->position, 0xFF000000);
+    drawLine(m_anchorRight, m_bird->position, 0xFF000000);
+    drawLine(m_initialPosition, m_bird->position, 0xFFFF0000);
 }

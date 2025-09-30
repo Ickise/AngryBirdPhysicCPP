@@ -1,5 +1,6 @@
 ﻿#pragma once
-#include "Shape.h"
+
+#include "Vec2.h"
 
 class Bird;
 
@@ -11,7 +12,7 @@ public:
     bool m_isLaunching;
     bool m_isDragging;
     
-    Slingshot(Bird* bird, float maxRange, float maxStretch, float strength, Vec2 initialPosition, Vec2 anchorRight, Vec2 anchorLeft, float cableWidth);
+    Slingshot(Bird* bird, float maxRange, float strength, float resistance, Vec2 initialPosition, Vec2 anchorRight, Vec2 anchorLeft, float cableWidth);
     ~Slingshot();
 
     void Init();
@@ -21,8 +22,9 @@ public:
     void LaunchBird();
 
 private:
+	float m_maxRange;
     float m_strength;
-    float m_maxStrength;
+	float m_resistance;
 
     Vec2 m_initialPosition;
     Vec2 m_anchorRight;

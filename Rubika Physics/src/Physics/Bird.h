@@ -1,5 +1,4 @@
-﻿// Bird.h
-#pragma once
+﻿#pragma once
 #include "Body.h"
 
 class Bird : public Body
