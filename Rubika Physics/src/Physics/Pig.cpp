@@ -1,10 +1,40 @@
 ﻿#include "Pig.h"
+#include "../Graphics.h"
 
 Pig::Pig(const Shape& shape, float x, float y, float mass, float restitution, float maxHp)
-    : Body(shape, x, y, mass) 
+    : Body(shape, x, y, mass)
 {
     this->restitution = restitution;
     detectsCollision = true;
     m_currentHp = maxHp;
     m_maxHp = maxHp;
+    m_isDefeated = false;
+}
+
+void Pig::TakeDamage(float damage)
+{
+    if (m_isDefeated) return;
+
+    m_currentHp -= damage;
+    if (m_currentHp <= 0) {
+        m_currentHp = 0;
+        m_isDefeated = true;
+        m_bPendingDelete = true;
+    }
+
+    UpdateTexture();
+}
+
+void Pig::UpdateTexture()
+{
+    if (!texture) return;
+
+    float hpRatio = m_currentHp / m_maxHp;
+
+    if (hpRatio >= 0.5f) {
+        SetTexture("assets/angrybirds/pig-1.png");
+    }
+    else{
+        SetTexture("assets/angrybirds/pig-2.png");
+    }
 }

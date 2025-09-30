@@ -35,8 +35,8 @@ void LevelLoader::LoadLevel(World* world) {
         world
     );
 
-    world->AddBody(EntityFactory::CreatePig(Graphics::Width() - 900, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, PIG_PATH));
-    world->AddBody(EntityFactory::CreatePig(Graphics::Width() - 960, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, PIG_PATH));
+    world->AddBody(EntityFactory::CreatePig(Graphics::Width() - 900, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, 100, PIG_PATH));
+    world->AddBody(EntityFactory::CreatePig(Graphics::Width() - 960, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS,100, PIG_PATH));
 
     world->AddBody(EntityFactory::CreateBox(BOX_SIZE, BOX_SIZE, Graphics::Width() -900, Graphics::Height() - 250, BOX_MASS, 0.1f, WOODBOX_PATH));
     world->AddBody(EntityFactory::CreateBox(BOX_SIZE, BOX_SIZE, Graphics::Width()- 960, Graphics::Height() - 250, BOX_MASS, 0.1f, WOODBOX_PATH));

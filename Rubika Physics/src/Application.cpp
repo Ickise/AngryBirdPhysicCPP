@@ -9,6 +9,7 @@
 #include <SDL.h>
 #include <SDL_image.h>
 
+#include "Physics/EntityFactory.h"
 #include "Physics/LevelLoader.h"
 #include "Physics/Slingshot.h"
 
@@ -48,6 +49,12 @@ void Application::Input() {
                     running = false;
                 if (event.key.keysym.sym == SDLK_d)
                     debug = !debug;
+            if (event.key.keysym.sym == SDLK_SPACE) 
+            {
+                world->m_slingshot->m_bird->m_bPendingDelete = true;
+                world->m_slingshot->m_bird = EntityFactory::CreateBird(Graphics::Width() / 2 - 840, Graphics::Height() / 2 + 150, 30, 0.2f, 30, "assets/angrybirds/bird-red.png");
+                world->AddBody(world->m_slingshot->m_bird);
+            }
                 if (event.key.keysym.sym == SDLK_r)
                     Reset();
                 break;

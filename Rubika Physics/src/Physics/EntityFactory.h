@@ -13,7 +13,7 @@ public:
     static Body* CreateBox(float width, float height, float x, float y, float mass, float restitution, const std::string& texturePath);
 
     static Bird* CreateBird(float x, float y, float mass, float restitution, float radius, const std::string& texturePath);
-    static Pig* CreatePig(float x, float y, float mass, float restitution, float radius, const std::string& texturePath);
+    static Pig* CreatePig(float x, float y, float mass, float restitution, float radius, float maxHp, const std::string& texturePath);
 };
 
 #endif

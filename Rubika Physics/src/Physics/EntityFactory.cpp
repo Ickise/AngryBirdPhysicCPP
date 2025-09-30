@@ -22,8 +22,8 @@ Bird* EntityFactory::CreateBird(float x, float y, float mass, float restitution,
     if (!texturePath.empty()) bird->SetTexture(texturePath.c_str());
     return bird;
 }
-Pig* EntityFactory::CreatePig(float x, float y, float mass, float restitution, float radius, const std::string& texturePath) {
-    Pig* pig = new Pig(CircleShape(radius), x, y, mass, restitution, 2);
+Pig* EntityFactory::CreatePig(float x, float y, float mass, float restitution, float radius, float maxHp, const std::string& texturePath) {
+    Pig* pig = new Pig(CircleShape(radius), x, y, mass, restitution, maxHp);
     if (!texturePath.empty()) pig->SetTexture(texturePath.c_str());
     return pig;
 }

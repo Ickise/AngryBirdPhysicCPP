@@ -5,6 +5,8 @@
 #include "Slingshot.h"
 #include <iostream>
 
+#include "Pig.h"
+
 World::World(float gravity) {
     m_gravity = -gravity;
     std::cout << "World constructor called!" << std::endl;
@@ -110,6 +112,19 @@ void World::CheckCollisions() {
                 a->isColliding = true;
                 b->isColliding = true;
 
+                Vec2 relativeVelocity = contact.b->velocity - contact.a->velocity;
+                float impactForce = fabs(relativeVelocity.Dot(contact.normal));
+
+                if (impactForce > 5.0f) {
+                    float damage = impactForce * 0.25f;
+
+                    Pig* pigA = dynamic_cast<Pig*>(a);
+                    Pig* pigB = dynamic_cast<Pig*>(b);
+
+                    if (pigA) pigA->TakeDamage(damage);
+                    if (pigB) pigB->TakeDamage(damage);
+                }
+                
                 Graphics::DrawFillCircle(contact.start.x, contact.start.y, 3, 0xFFFF00FF);
                 Graphics::DrawFillCircle(contact.end.x, contact.end.y, 3, 0xFFFFFFFF);
                 Graphics::DrawLine(contact.start.x, contact.start.y, contact.start.x + contact.normal.x * 15, contact.start.y + contact.normal.y * 15, 0xFFFFFFFF);
