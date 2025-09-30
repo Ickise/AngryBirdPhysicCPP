@@ -59,6 +59,7 @@ void World::Update(float dt) {
         }
     }
     m_slingshot->Update(dt);
+    Graphics::DrawText("Score: " + std::to_string(m_score), 20, 30, 0xFFFFFFFF);
     
     for (int i = 0; i < iterationCount; i++) {
         // Update all the bodies in the world (integrating and transforming vertices)

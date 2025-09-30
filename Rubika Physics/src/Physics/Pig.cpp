@@ -1,8 +1,9 @@
 ﻿#include "Pig.h"
+#include "World.h"
 #include "../Graphics.h"
 
-Pig::Pig(const Shape& shape, float x, float y, float mass, float restitution, float maxHp)
-    : Body(shape, x, y, mass)
+Pig::Pig(const Shape& shape, float x, float y, float mass, float restitution, float maxHp, World* world)
+    : Body(shape, x, y, mass), m_world(world) 
 {
     this->restitution = restitution;
     detectsCollision = true;
@@ -18,6 +19,7 @@ void Pig::TakeDamage(float damage)
     m_currentHp -= damage;
     if (m_currentHp <= 0) {
         m_currentHp = 0;
+        m_world->m_score += 100;
         m_isDefeated = true;
         m_bPendingDelete = true;
     }

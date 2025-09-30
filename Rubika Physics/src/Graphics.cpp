@@ -1,5 +1,7 @@
 #include "Graphics.h"
 #include <iostream>
+#include <SDL.h>
+#include "SDL2_gfxPrimitives.h"
 
 SDL_Window* Graphics::window = NULL;
 SDL_Renderer* Graphics::renderer = NULL;
@@ -20,6 +22,7 @@ bool Graphics::OpenWindow() {
         std::cerr << "Error initializing SDL" << std::endl;
         return false;
     }
+    
     SDL_DisplayMode display_mode;
     SDL_GetCurrentDisplayMode(0, &display_mode);
     windowWidth = display_mode.w;
@@ -102,4 +105,9 @@ void Graphics::CloseWindow(void) {
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
+}
+
+void Graphics::DrawText(const std::string& text, int x, int y, Uint32 color) {
+    Uint8 *c = (Uint8 *)&color;
+    stringRGBA(renderer, x, y, text.c_str(), c[0], c[1], c[2], c[3]);
 }

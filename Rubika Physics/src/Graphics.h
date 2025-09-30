@@ -2,7 +2,8 @@
 #define GRAPHICS_H
 
 #include <SDL.h>
-#include <SDL2_gfxPrimitives.h>
+#include <string>
+
 #include "Physics/Vec2.h"
 #include <vector>
 
@@ -22,6 +23,7 @@ struct Graphics {
     static void DrawCircle(int x, int y, int radius, float angle, Uint32 color);
     static void DrawFillCircle(int x, int y, int radius, Uint32 color);
     static void DrawRect(int x, int y, int width, int height, Uint32 color);
+    static void DrawText(const std::string& text, int x, int y, Uint32 color);
     static void DrawFillRect(int x, int y, int width, int height, Uint32 color);
     static void DrawPolygon(int x, int y, const std::vector<Vec2>& vertices, Uint32 color);
     static void DrawFillPolygon(int x, int y, const std::vector<Vec2>& vertices, Uint32 color);
