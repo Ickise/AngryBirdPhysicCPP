@@ -9,9 +9,8 @@
 #include <SDL.h>
 #include <SDL_image.h>
 
+#include "Physics/LevelLoader.h"
 #include "Physics/Slingshot.h"
-
-#define CIRCLE_RADIUS 30
 
 bool Application::IsRunning() {
     return running;
@@ -25,28 +24,12 @@ void Application::Setup() {
 
     SDL_Surface* surface = IMG_Load("assets/angrybirds/background.png");
     m_backgroundTexture = SDL_CreateTextureFromSurface(Graphics::renderer, surface);
-
     SDL_FreeSurface(surface);
     
     // Create a physics world with gravity of -9.8 m/s2
     world = new World(-9.8);
 
-    Bird* bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 30);
-    world->AddBody(bird);
-
-    world->m_slingshot = new Slingshot(bird, 150.f, 200.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
-    
-    // Add a floor and walls to contain objects
-    Body* floor = new Body(BoxShape(Graphics::Width(), 200), Graphics::Width() / 2.0, Graphics::Height() - 180, 0.0);
-    Body* leftWall = new Body(BoxShape(50, Graphics::Height()), 0, Graphics::Height() / 2.0 - 25, 0.0);
-    Body* rightWall = new Body(BoxShape(50, Graphics::Height()), Graphics::Width(), Graphics::Height() / 2.0 - 25, 0.0);
-    
-    floor->restitution = 1.0;
-    leftWall->restitution = 0.2;
-    rightWall->restitution = 0.2;
-    world->AddBody(floor);
-    world->AddBody(leftWall);
-    world->AddBody(rightWall);
+    LevelLoader::LoadLevel(world);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -65,12 +48,6 @@ void Application::Input() {
                     running = false;
                 if (event.key.keysym.sym == SDLK_d)
                     debug = !debug;
-                if (event.key.keysym.sym == SDLK_SPACE) 
-                {
-                    world->m_slingshot->m_bird->m_bPendingDelete = true;
-                    world->m_slingshot->m_bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 20);
-                    world->AddBody(world->m_slingshot->m_bird);
-                 }
                 if (event.key.keysym.sym == SDLK_r)
                     Reset();
                 break;
@@ -177,8 +154,5 @@ void Application::Reset() {
 
     world = new World(-9.8);
 
-    Bird* bird = new Bird(CircleShape(CIRCLE_RADIUS), 335, 660, 30);
-    world->AddBody(bird);
-
-    world->m_slingshot = new Slingshot(bird, 150.f, 200.f, Vec2(335, 660), Vec2(300, 655), Vec2(365, 660), 10.f);
+    LevelLoader::LoadLevel(world);
 }

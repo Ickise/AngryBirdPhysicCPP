@@ -7,7 +7,7 @@ public:
     bool m_isLaunched = false;
     bool m_isDragged = false;
 
-    Bird(const Shape& shape, float x, float y, float mass);
+    Bird(const Shape& shape, float x, float y, float mass, float restitution);
 
     void Launch(Vec2 force);
 
