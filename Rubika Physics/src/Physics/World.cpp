@@ -107,7 +107,6 @@ void World::CheckCollisions() {
             if (CollisionDetection::IsColliding(a, b, contact)) {
                 // Resolve the collision
                 contact.ResolveCollision();
-                
                 a->isColliding = true;
                 b->isColliding = true;
 

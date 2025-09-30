@@ -29,6 +29,8 @@ class World {
         void Update(float dt);
 
         void CheckCollisions();
+
+        float GetGravity() const { return m_gravity; }
 };
 
 #endif

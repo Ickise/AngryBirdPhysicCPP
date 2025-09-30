@@ -31,7 +31,8 @@ void LevelLoader::LoadLevel(World* world) {
         Vec2(335, 660),
         Vec2(300, 655),
         Vec2(365, 660),
-        10.f
+        10.f,
+        world
     );
 
     world->AddBody(EntityFactory::CreatePig(900, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, PIG_PATH));

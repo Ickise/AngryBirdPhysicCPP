@@ -9,7 +9,7 @@ public:
 
     Bird(const Shape& shape, float x, float y, float mass, float restitution);
 
-    void Launch(Vec2 force);
+    void Launch(const Vec2& force);
 
     void Update(float deltaTime) override;
 };

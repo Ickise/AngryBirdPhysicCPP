@@ -1,9 +1,12 @@
-﻿#include "Slingshot.h"
+﻿#include "../Graphics.h"
+#include "Slingshot.h"
+#include "Constants.h"
+#include "World.h"
 #include "Bird.h"
-#include "../Graphics.h"
 #include <cmath>
 
-Slingshot::Slingshot(Bird* bird, float maxRange, float strength, Vec2 initialPosition, Vec2 anchorRight, Vec2 anchorLeft, float cableWidth)
+Slingshot::Slingshot(Bird* bird, float maxRange, float strength, Vec2 initialPosition, Vec2 anchorRight, Vec2 anchorLeft, float cableWidth, World* world)
+    : m_world(world)
 {
     m_bird = bird;
     m_maxRange = maxRange;
@@ -12,6 +15,7 @@ Slingshot::Slingshot(Bird* bird, float maxRange, float strength, Vec2 initialPos
     m_anchorRight = anchorRight;
     m_anchorLeft = anchorLeft;
     m_cableWidth = cableWidth;
+    m_world = world;
 }
 
 Slingshot::~Slingshot()
@@ -20,16 +24,28 @@ Slingshot::~Slingshot()
 void Slingshot::Update(float deltaTime)
 {
     DrawCables();
+
+    if (m_isDragging && !m_bird->m_isLaunched) {
+        for (auto &p : m_previewPoints) {
+            Graphics::DrawFillRect((int)p.x, (int)p.y, 4, 4, 0xAAFF6600);
+        }
+    }
 }
 
 void Slingshot::StartDragging()
 {
-    m_bird->mass = 0.f;
+    m_bird->applyGravity = false;
+    m_bird->detectsCollision = false;
+    m_bird->velocity = Vec2(0,0);
     m_bird->m_isDragged = true;
     m_isDragging = true;
+
+    RecomputePreview();
 }
 
 void Slingshot::Drag(int x, int y) {
+    if (!m_bird || !m_isDragging) return;
+    
     Vec2 newPosition = Vec2(x, y);
     Vec2 maxPosition = newPosition - m_initialPosition;
 
@@ -39,23 +55,27 @@ void Slingshot::Drag(int x, int y) {
     }
 
     m_bird->position = newPosition;
+    m_bird->velocity = Vec2(0,0);
+
+    RecomputePreview();
 }
 
 void Slingshot::LaunchBird()
 {
     if (!m_bird || m_bird->m_isLaunched) return;
 
-    m_bird->m_isLaunched = true;
-    m_bird->mass = 30.f;
+    m_bird->applyGravity = true;
+    m_bird->detectsCollision = true;
+    m_bird->m_isDragged = false;
     
     Vec2 launchVector = m_initialPosition - m_bird->position;
-
     launchVector.x *= 0.8f;  
     launchVector.y *= 1.2f;
 
     Vec2 impulse = launchVector * m_strength;
-    m_bird->ApplyImpulse(impulse);
-
+    m_bird->Launch(impulse);
+    
+    m_previewPoints.clear();
     m_isDragging = false;
 }
 
@@ -83,5 +103,29 @@ void Slingshot::DrawCables()
 
     drawLine(m_anchorLeft, m_bird->position, 0xFF000000);
     drawLine(m_anchorRight, m_bird->position, 0xFF000000);
-    drawLine(m_initialPosition, m_bird->position, 0xFFFF0000);
+}
+
+void Slingshot::RecomputePreview()
+{
+    m_previewPoints.clear();
+    if (!m_bird || !m_isDragging || !m_world) return;
+
+    Vec2 launchVector = m_initialPosition - m_bird->position;
+    launchVector.x *= 0.8f;
+    launchVector.y *= 1.2f;
+
+    Vec2 impulse = launchVector * m_strength;
+
+    Vec2 initVel = m_bird->velocity + impulse * m_bird->invMass;
+    
+    float gravity_px = m_world->GetGravity() * PIXELS_PER_METER;
+
+    Vec2 simPos = m_bird->position;
+    Vec2 simVel = initVel;
+
+    for (int i = 0; i < m_previewSteps; ++i) {
+        simVel.y += gravity_px * m_previewDt;
+        simPos += simVel * m_previewDt;
+        m_previewPoints.push_back(simPos);
+    }
 }

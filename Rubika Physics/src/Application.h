@@ -3,7 +3,6 @@
 
 #include "./Graphics.h"
 #include "./Physics/World.h"
-#include <vector>
 
 class Application {
     private:
