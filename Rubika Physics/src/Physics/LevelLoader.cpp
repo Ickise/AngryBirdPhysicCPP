@@ -21,23 +21,23 @@ void LevelLoader::LoadLevel(World* world) {
     world->AddBody(EntityFactory::CreateBox(50, Graphics::Height(), Graphics::Width(), Graphics::Height() / 2.0f - 25, 
                                             0.0f, 0.2f, ""));
 
-    Bird* bird = EntityFactory::CreateBird(335, 660, BIRD_MASS, 0.2f, CIRCLE_RADIUS, "assets/angrybirds/bird-red.png");
+    Bird* bird = EntityFactory::CreateBird(Graphics::Width() / 2 - 840, Graphics::Height() / 2 + 150, BIRD_MASS, 0.2f, CIRCLE_RADIUS, "assets/angrybirds/bird-red.png");
     world->AddBody(bird);
     
     world->m_slingshot = new Slingshot(
         (Bird*)bird,
         150.f,
         200.f,
-        Vec2(335, 660),
-        Vec2(300, 655),
-        Vec2(365, 660),
+        Vec2(Graphics::Width()/ 2 - 850, Graphics::Height() / 2 + 150),
+        Vec2(Graphics::Width() / 2 - 880, Graphics::Height() / 2 + 150),
+        Vec2(Graphics::Width() / 2- 800, Graphics::Height() / 2 + 150),
         10.f,
         world
     );
 
-    world->AddBody(EntityFactory::CreatePig(900, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, PIG_PATH));
-    world->AddBody(EntityFactory::CreatePig(960, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, PIG_PATH));
+    world->AddBody(EntityFactory::CreatePig(Graphics::Width() - 900, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, PIG_PATH));
+    world->AddBody(EntityFactory::CreatePig(Graphics::Width() - 960, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, PIG_PATH));
 
-    world->AddBody(EntityFactory::CreateBox(BOX_SIZE, BOX_SIZE, 900, Graphics::Height() - 250, BOX_MASS, 0.1f, WOODBOX_PATH));
-    world->AddBody(EntityFactory::CreateBox(BOX_SIZE, BOX_SIZE, 960, Graphics::Height() - 250, BOX_MASS, 0.1f, WOODBOX_PATH));
+    world->AddBody(EntityFactory::CreateBox(BOX_SIZE, BOX_SIZE, Graphics::Width() -900, Graphics::Height() - 250, BOX_MASS, 0.1f, WOODBOX_PATH));
+    world->AddBody(EntityFactory::CreateBox(BOX_SIZE, BOX_SIZE, Graphics::Width()- 960, Graphics::Height() - 250, BOX_MASS, 0.1f, WOODBOX_PATH));
 }
