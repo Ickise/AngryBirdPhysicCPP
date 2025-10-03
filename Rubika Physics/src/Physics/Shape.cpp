@@ -29,13 +29,32 @@ float CircleShape::GetMomentOfInertia() const {
     return 0.5 * (radius * radius);
 }
 
-PolygonShape::PolygonShape(const std::vector<Vec2> vertices) {
-    // Initialize the vertices of the polygon shape
-    for (auto vertex: vertices) {
-        localVertices.push_back(vertex);
-        worldVertices.push_back(vertex);
+PolygonShape::PolygonShape(const std::vector<Vec2>& vertices) {
+    if (vertices.size() < 3) {
+        throw std::invalid_argument("Convex polygon needs to have at least 3 vertices");
     }
-    std::cout << "PolygonShape constructor called!" << std::endl;
+
+    localVertices = vertices;
+    worldVertices = vertices;
+
+    bool isConvex = true;
+    int initialSign = 0;
+    for (size_t i = 0; i < vertices.size(); i++) {
+        Vec2 currentEdge = vertices[(i + 1) % vertices.size()] - vertices[i];
+        Vec2 nextEdge = vertices[(i + 2) % vertices.size()] - vertices[(i + 1) % vertices.size()];
+        float crossProduct = currentEdge.Cross(nextEdge);
+
+        if (i == 0) {
+            initialSign = (crossProduct > 0) ? 1 : -1;
+        } else if ((crossProduct > 0 && initialSign < 0) || (crossProduct < 0 && initialSign > 0)) {
+            isConvex = false;
+            break;
+        }
+    }
+
+    if (!isConvex) {
+        throw std::invalid_argument("The polygon isn't convex");
+    }
 }
 
 PolygonShape::~PolygonShape() {
@@ -51,9 +70,26 @@ Shape* PolygonShape::Clone() const {
 }
 
 float PolygonShape::GetMomentOfInertia() const {
-    // TODO:
-    // We need to compute the moment of inertia of the polygon correctly!!!
-    return 5000;
+    float momentOfInertia = 0.0f;
+    float totalArea = 0.0f;
+    Vec2 centroidSum(0.0f, 0.0f);
+
+    for (size_t i = 0; i < localVertices.size(); i++) {
+        Vec2 vertex1 = localVertices[i];
+        Vec2 vertex2 = localVertices[(i + 1) % localVertices.size()];
+
+        float crossProduct = vertex1.Cross(vertex2);
+        totalArea += crossProduct;
+        centroidSum += (vertex1 + vertex2) * crossProduct;
+
+        momentOfInertia += (vertex1.Dot(vertex1) + vertex1.Dot(vertex2) + vertex2.Dot(vertex2)) * crossProduct;
+    }
+
+    totalArea *= 0.5f;
+    centroidSum *= (1.0f / (6.0f * totalArea));
+    momentOfInertia *= (1.0f / 12.0f);
+
+    return momentOfInertia;
 }
 
 Vec2 PolygonShape::EdgeAt(int index) const {
@@ -110,7 +146,7 @@ float PolygonShape::FindMinSeparation(const PolygonShape* other, Vec2& axis, Vec
 }
 
 void PolygonShape::UpdateVertices(float angle, const Vec2& position) {
-    for (int i = 0; i < localVertices.size(); i++) {
+    for (size_t i = 0; i < localVertices.size(); i++) {
         worldVertices[i] = localVertices[i].Rotate(angle);
         worldVertices[i] += position;
     }

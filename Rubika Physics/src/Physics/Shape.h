@@ -34,7 +34,7 @@ struct PolygonShape: public Shape {
     std::vector<Vec2> worldVertices;
    
     PolygonShape() = default;
-    PolygonShape(const std::vector<Vec2> vertices);
+    PolygonShape(const std::vector<Vec2>& vertices);
     virtual ~PolygonShape();
     ShapeType GetType() const override;
     Shape* Clone() const override;

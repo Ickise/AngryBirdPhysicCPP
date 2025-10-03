@@ -14,6 +14,23 @@
 #define WOODBOX_PATH "assets/angrybirds/wood-box.png"
 
 void LevelLoader::LoadLevel(World* world) {
+
+    std::vector hexagonVertices = {
+        Vec2(-50, 0),
+        Vec2(-25, -43),
+        Vec2(25, -43),
+        Vec2(50, 0),
+        Vec2(25, 43),
+        Vec2(-25, 43)
+    };
+
+    PolygonShape* hexagon = new PolygonShape(hexagonVertices);
+
+    Body* hexagonBody = new Body(*hexagon, Graphics::Width() / 2, Graphics::Height() / 2, 20.0f);
+    hexagonBody->restitution = 0.4f;
+    hexagonBody->SetTexture(WOODBOX_PATH);
+    world->AddBody(hexagonBody);
+    
     world->AddBody(EntityFactory::CreateBox(Graphics::Width(), 200, Graphics::Width() / 2.0f, Graphics::Height() - 110, 
                                             0.0f, 1.0f, ""));
     world->AddBody(EntityFactory::CreateBox(50, Graphics::Height(), 0, Graphics::Height() / 2.0f - 25, 

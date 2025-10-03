@@ -2,6 +2,7 @@
 #include "Body.h"
 #include <math.h>
 #include <iostream>
+#include <SDL_image.h>
 
 Body::Body(const Shape& shape, float x, float y, float mass) {
     this->shape = shape.Clone();

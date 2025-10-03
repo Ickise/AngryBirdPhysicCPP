@@ -2,7 +2,6 @@
 #define BODY_H
 
 #include <SDL.h>
-#include <SDL_image.h>
 #include "Vec2.h"
 #include "Shape.h"
 
