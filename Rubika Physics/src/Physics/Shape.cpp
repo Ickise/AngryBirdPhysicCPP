@@ -4,11 +4,11 @@
 
 CircleShape::CircleShape(float radius) {
     this->radius = radius;
-    std::cout << "CircleShape constructor called!" << std::endl;
+    //std::cout << "CircleShape constructor called!" << std::endl;
 }
 
 CircleShape::~CircleShape() {
-    std::cout << "CircleShape destructor called!" << std::endl;
+    //std::cout << "CircleShape destructor called!" << std::endl;
 }
 
 Shape* CircleShape::Clone() const {
@@ -58,7 +58,7 @@ PolygonShape::PolygonShape(const std::vector<Vec2>& vertices) {
 }
 
 PolygonShape::~PolygonShape() {
-    std::cout << "PolygonShape destructor called!" << std::endl;
+ //   std::cout << "PolygonShape destructor called!" << std::endl;
 }
 
 ShapeType PolygonShape::GetType() const {
@@ -146,7 +146,7 @@ float PolygonShape::FindMinSeparation(const PolygonShape* other, Vec2& axis, Vec
 }
 
 void PolygonShape::UpdateVertices(float angle, const Vec2& position) {
-    for (size_t i = 0; i < localVertices.size(); i++) {
+    for (int i = 0; i < localVertices.size(); i++) {
         worldVertices[i] = localVertices[i].Rotate(angle);
         worldVertices[i] += position;
     }

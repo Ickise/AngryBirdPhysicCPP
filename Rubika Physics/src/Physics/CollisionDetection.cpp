@@ -26,30 +26,28 @@ bool CollisionDetection::IsColliding(Body* a, Body* b, Contact& contact) {
 }
 
 bool CollisionDetection::IsCollidingCircleCircle(Body* a, Body* b, Contact& contact) {
+    
     CircleShape* aShape = (CircleShape*)a->shape;
     CircleShape* bShape = (CircleShape*)b->shape;
 
     const float radiusSum = aShape->radius + bShape->radius;
     const Vec2 ab = b->position - a->position;
-
+    
     bool isColliding = ab.MagnitudeSquared() <= radiusSum * radiusSum;
-    
+
     // Objects are not colliding
-    if (!isColliding)
-    {
-        return false;
-    }
-    
+    if (!isColliding) return false;
+
     contact.a = a;
     contact.b = b;
 
     contact.normal = ab;
     contact.normal.Normalize();
-    
+
     contact.start = b->position - ab.UnitVector() * bShape->radius;
     contact.end = a->position + ab.UnitVector() * aShape->radius;
     contact.depth = (contact.start - contact.end).Magnitude();
-    
+
     return true;
 }
 
@@ -57,22 +55,18 @@ bool CollisionDetection::IsCollidingPolygonPolygon(Body* a, Body* b, Contact& co
     PolygonShape* aShape = (PolygonShape*)a->shape;
     PolygonShape* bShape = (PolygonShape*)b->shape;
 
-    Vec2 aAxis, bAxis;
+    Vec2 aAxis, bAxis; 
     Vec2 aPoint, bPoint;
 
     // Check min separation between a and b
     float abSeparation = aShape->FindMinSeparation(bShape, aAxis, aPoint);
-    if (abSeparation >= 0)
-    {
+    if (abSeparation > 0)
         return false;
-    }
 
-    // Check min separation between b and a
+    // Check min separation between B and A
     float baSeparation = bShape->FindMinSeparation(aShape, bAxis, bPoint);
     if (baSeparation > 0)
-    {
         return false;
-    }
 
     contact.a = a;
     contact.b = b;
@@ -80,19 +74,15 @@ bool CollisionDetection::IsCollidingPolygonPolygon(Body* a, Body* b, Contact& co
     // Use the axis with the smallest penetration (maximum separation),
     // in other words the least penetrating axis as your collision normal and depth.
     // This gives us the minimum translation vector (MTV)
-    if (abSeparation > baSeparation)
-    {
+    if (abSeparation > baSeparation) {
         contact.normal = aAxis;
         contact.depth = -abSeparation;
-        // or contact.normal = aAxis.Normal();
         contact.start = aPoint;
         contact.end = contact.start + contact.normal * contact.depth;
     }
-    else
-    {
+    else {
         contact.normal = -bAxis;
         contact.depth = -baSeparation;
-        // or contact.normal = -bAxis.Normal();
         contact.start = bPoint - contact.normal * contact.depth;
         contact.end = bPoint;
     }
@@ -137,7 +127,7 @@ bool CollisionDetection::IsCollidingPolygonCircle(Body* polygon, Body* circle, C
             }
         }
     }
-    
+
     if (isOutside)
     {
         // Check region B
@@ -146,18 +136,18 @@ bool CollisionDetection::IsCollidingPolygonCircle(Body* polygon, Body* circle, C
         if (v1.Dot(v2) < 0)
         {
             // no collision
-	        if (v1.Magnitude() > circleShape->radius)
-	        {
+            if (v1.Magnitude() > circleShape->radius)
+            {
                 return false;
-	        }
+            }
             else
             {
                 contact.a = polygon;
                 contact.b = circle;
-                contact.normal = v1.Normalize();
                 contact.depth = circleShape->radius - v1.Magnitude();
+                contact.normal = v1.Normalize();
                 contact.start = circle->position + (contact.normal * -circleShape->radius);
-                contact.end = contact.start + contact.normal*contact.depth;
+                contact.end = contact.start + contact.normal * contact.depth;
             }
         }
         // Check region A
@@ -177,8 +167,8 @@ bool CollisionDetection::IsCollidingPolygonCircle(Body* polygon, Body* circle, C
                     // collision in region B
                     contact.a = polygon;
                     contact.b = circle;
-                    contact.normal = v1.Normalize();
                     contact.depth = circleShape->radius - v1.Magnitude();
+                    contact.normal = v1.Normalize();
                     contact.start = circle->position + (contact.normal * -circleShape->radius);
                     contact.end = contact.start + contact.normal * contact.depth;
                 }
@@ -186,17 +176,17 @@ bool CollisionDetection::IsCollidingPolygonCircle(Body* polygon, Body* circle, C
             // Check region C
             else
             {
-	            if (distanceCircleEdge > circleShape->radius)
-	            {
+                if (distanceCircleEdge > circleShape->radius)
+                {
                     return false;
-	            }
+                }
                 else
                 {
                     // collision in region C
                     contact.a = polygon;
                     contact.b = circle;
-                    contact.normal = (minNextVertex - minCurVertex).Normal();
                     contact.depth = circleShape->radius - distanceCircleEdge;
+                    contact.normal = (minNextVertex - minCurVertex).Normal();
                     contact.start = circle->position - contact.normal * circleShape->radius;
                     contact.end = contact.start + contact.normal * contact.depth;
                 }
@@ -208,11 +198,10 @@ bool CollisionDetection::IsCollidingPolygonCircle(Body* polygon, Body* circle, C
         // The circle center is already inside the polygon
         contact.a = polygon;
         contact.b = circle;
-        contact.normal = (minNextVertex - minCurVertex).Normal();
         contact.depth = circleShape->radius - distanceCircleEdge;
+        contact.normal = (minNextVertex - minCurVertex).Normal();
         contact.start = circle->position - contact.normal * circleShape->radius;
         contact.end = contact.start + contact.normal * contact.depth;
     }
-
     return true;
 }

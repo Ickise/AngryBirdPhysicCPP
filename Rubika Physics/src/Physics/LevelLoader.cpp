@@ -7,7 +7,7 @@
 #define BOX_SIZE 50
 #define BOX_MASS 30
 #define CIRCLE_RADIUS 30
-#define BIRD_MASS 30
+#define BIRD_MASS 25
 #define PIG_MASS 50
 
 void LevelLoader::LoadLevel(World* world) {

@@ -37,7 +37,7 @@ void World::AddTorque(float torque) {
 
 void World::Update(float dt) {
 
-    const int iterationCount = 10;
+    const int iterationCount = 15;
     
 	// Loop all bodies of the world applying forces
     for (auto body: bodies) {
@@ -55,6 +55,7 @@ void World::Update(float dt) {
 
         // Apply global torque (wind etc.) to all bodies
         for (auto torque: torques) {
+            std::cout << "TORQUE" << std::endl;
             body->AddTorque(torque);
         }
     }
@@ -92,14 +93,9 @@ void World::Update(float dt) {
 void World::CheckCollisions() {
     // Check all the bodies with all other bodies detecting collisions
     for (int i = 0; i <= bodies.size() - 1; i++) {
-        for (int j = i + 1; j < bodies.size(); j++) {
-            Body* a = bodies[i];
-            Body* b = bodies[j];
-
-            a->isColliding = false;
-            b->isColliding = false;
-        }
+        bodies[i]->isColliding = false;
     }
+
     // Check all the bodies with all other bodies detecting collisions
     for (int i = 0; i <= bodies.size() - 1; i++) {
         for (int j = i + 1; j < bodies.size(); j++) {
