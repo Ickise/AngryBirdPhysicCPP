@@ -19,6 +19,18 @@ void LevelLoader::LoadLevel(World* world) {
     world->AddBody(EntityFactory::CreateBox(50, Graphics::Height(), Graphics::Width(), Graphics::Height() / 2.0f - 25, 
                                             0.0f, 0.2f, ""));
 
+    std::vector triangleVertices = {
+        Vec2(-50, -50), // Bottom-left
+        Vec2(50, -50),  // Bottom-right
+        Vec2(0, 50)     // Top
+    };
+
+    PolygonShape* triangleShape = new PolygonShape(triangleVertices);
+    Body* triangleBody = new Body(*triangleShape, Graphics::Width() / 2 - 500, Graphics::Height() - 200, 30);
+    triangleBody->SetTexture("assets/angrybirds/wood-triangle.png");
+    triangleBody->restitution = 0.7f;
+    world->AddBody(triangleBody);
+    
     Bird* bird = EntityFactory::CreateBird(Graphics::Width() / 2 - 840, Graphics::Height() / 2 + 150, BIRD_MASS, 0.2f, CIRCLE_RADIUS, "assets/angrybirds/bird-red.png");
     world->AddBody(bird);
     
