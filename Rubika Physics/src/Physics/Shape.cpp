@@ -4,11 +4,11 @@
 
 CircleShape::CircleShape(float radius) {
     this->radius = radius;
-    //std::cout << "CircleShape constructor called!" << std::endl;
+    std::cout << "CircleShape constructor called!" << std::endl;
 }
 
 CircleShape::~CircleShape() {
-    //std::cout << "CircleShape destructor called!" << std::endl;
+    std::cout << "CircleShape destructor called!" << std::endl;
 }
 
 Shape* CircleShape::Clone() const {
@@ -30,7 +30,7 @@ float CircleShape::GetMomentOfInertia() const {
 }
 
 PolygonShape::~PolygonShape() {
- //   std::cout << "PolygonShape destructor called!" << std::endl;
+ std::cout << "PolygonShape destructor called!" << std::endl;
 }
 
 ShapeType PolygonShape::GetType() const {

@@ -1,6 +1,7 @@
 #include "../Graphics.h"
 #include "Body.h"
 
+#include <iostream>
 #include <math.h>
 #include <SDL_image.h>
 
@@ -28,13 +29,13 @@ Body::Body(const Shape& shape, float x, float y, float mass) {
     } else {
         this->invI = 0.0;
     }
-   // std::cout << "Body constructor called!" << std::endl;
+   std::cout << "Body constructor called!" << std::endl;
 }
 
 Body::~Body() {
     delete shape;
     SDL_DestroyTexture(texture);
-   // std::cout << "Body destructor called!" << std::endl;
+   std::cout << "Body destructor called!" << std::endl;
 }
 
 void Body::SetTexture(const char* textureFileName) {
