@@ -17,6 +17,7 @@ void BreakableWall::TakeDamage(float damage) {
     m_currentHp -= damage;
     if (m_currentHp <= 0) {
         m_currentHp = 0;
+        m_world->m_score += 100;
         m_isDestroyed = true;
         m_bPendingDelete = true;
     }
