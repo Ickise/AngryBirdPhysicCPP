@@ -45,15 +45,15 @@ void LevelLoader::LoadLevel(World* world) {
         world
     );
     
-    EntityFactory::CreateRockBox(world, Graphics::Width() / 2 - 200, Graphics::Height() - 237, 100, 50, 50, 0.2f); // Gauche
-    EntityFactory::CreateRockBox(world, Graphics::Width() / 2, Graphics::Height() - 237, 100, 50, 50, 0.2f); // Milieu
-    EntityFactory::CreateRockBox(world, Graphics::Width() / 2 + 200, Graphics::Height() - 237, 100, 50, 50, 0.2f); // Droite
+    EntityFactory::CreateRockBox(world, Graphics::Width() / 2 - 200, Graphics::Height() - 237, 100, 50, 50, 0.2f); // Left
+    EntityFactory::CreateRockBox(world, Graphics::Width() / 2, Graphics::Height() - 237, 100, 50, 50, 0.2f); // Middle
+    EntityFactory::CreateRockBox(world, Graphics::Width() / 2 + 200, Graphics::Height() - 237, 100, 50, 50, 0.2f); // Right
 
-    EntityFactory::CreateWoodBox(world, Graphics::Width() / 2, Graphics::Height() - 280, 400, 20, 20, 0.1f); // Bas
-    EntityFactory::CreateWoodBox(world, Graphics::Width() / 2 - 50, Graphics::Height() - 330, 20, 100, 20, 0.1f); // Gauche
-    EntityFactory::CreateWoodBox(world, Graphics::Width() / 2 + 50, Graphics::Height() - 330, 20, 100, 20, 0.1f); // Droite
-    EntityFactory::CreateWoodBox(world, Graphics::Width() / 2, Graphics::Height() - 390, 200, 20, 20, 0.1f); // Haut
+    EntityFactory::CreateWoodBox(world, Graphics::Width() / 2, Graphics::Height() - 280, 400, 20, 20, 0.1f); // Bottom
+    EntityFactory::CreateWoodBox(world, Graphics::Width() / 2 - 50, Graphics::Height() - 330, 20, 100, 20, 0.1f); // Left
+    EntityFactory::CreateWoodBox(world, Graphics::Width() / 2 + 50, Graphics::Height() - 330, 20, 100, 20, 0.1f); // Right
+    EntityFactory::CreateWoodBox(world, Graphics::Width() / 2, Graphics::Height() - 390, 200, 20, 20, 0.1f); // Top
 
-    EntityFactory::CreatePig(Graphics::Width() / 2, Graphics::Height() - 420, PIG_MASS, 0.1f, CIRCLE_RADIUS, 100, world); // Haut
-    EntityFactory::CreatePig(Graphics::Width() / 2, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, 100, world); // Bas
+    EntityFactory::CreatePig(Graphics::Width() / 2, Graphics::Height() - 420, PIG_MASS, 0.1f, CIRCLE_RADIUS, 100, world); // Top
+    EntityFactory::CreatePig(Graphics::Width() / 2, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, 100, world); // Bottom
 }
