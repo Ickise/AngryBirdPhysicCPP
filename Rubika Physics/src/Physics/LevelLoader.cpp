@@ -11,8 +11,7 @@
 #define PIG_MASS 50
 
 void LevelLoader::LoadLevel(World* world) {
-    world->AddBody(EntityFactory::CreateBox(Graphics::Width(), 200, Graphics::Width() / 2.0f, Graphics::Height() - 110,
-                                            0.0f, 1.0f, ""));
+    EntityFactory::CreateElement(world, BoxShape(Graphics::Width(), 200), Graphics::Width() / 2.0f, Graphics::Height() - 110, 0.0f, 1.0f, ""); // Ground
 
     std::vector triangleVertices = {
         Vec2(-50, -50), // Bottom-left
@@ -39,10 +38,10 @@ void LevelLoader::LoadLevel(World* world) {
         10.f,
         world
     );
-    
-    EntityFactory::CreateRockBox(world, Graphics::Width() / 2 - 200, Graphics::Height() - 237, 100, ROCK_BOX_MASS, 50, 0.2f); // Left
-    EntityFactory::CreateRockBox(world, Graphics::Width() / 2, Graphics::Height() - 237, 100, 50, ROCK_BOX_MASS, 0.2f); // Middle
-    EntityFactory::CreateRockBox(world, Graphics::Width() / 2 + 200, Graphics::Height() - 237, 100, 50, ROCK_BOX_MASS, 0.2f); // Right
+
+    EntityFactory::CreateElement(world, BoxShape(100, 50), Graphics::Width() / 2 - 200, Graphics::Height() - 237, ROCK_BOX_MASS, 0.2f, "assets/angrybirds/rock-box.png"); // Left
+    EntityFactory::CreateElement(world, BoxShape(100, 50), Graphics::Width() / 2, Graphics::Height() - 237, ROCK_BOX_MASS, 0.2f, "assets/angrybirds/rock-box.png"); // Middle
+    EntityFactory::CreateElement(world, BoxShape(100, 50), Graphics::Width() / 2 + 200, Graphics::Height() - 237, ROCK_BOX_MASS, 0.2f, "assets/angrybirds/rock-box.png"); // Right    
 
     EntityFactory::CreateBreakableWall(world, Graphics::Width() / 2, Graphics::Height() - 280, 400, 20, BREAKABLE_WALL_MASS, 0.1f, 200);  // Bottom
     EntityFactory::CreateBreakableWall(world, Graphics::Width() / 2 - 50, Graphics::Height() - 330, 20, 100, BREAKABLE_WALL_MASS, 0.1f, 200); // Left
