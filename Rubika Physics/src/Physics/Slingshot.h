@@ -26,6 +26,7 @@ public:
 
 private:
     void DrawCables();
+    void RecomputePreview();
 
 	float m_maxRange;
     float m_strength;
@@ -38,6 +39,4 @@ private:
     std::vector<Vec2> m_previewPoints;
     int m_previewSteps = 60;
     float m_previewDt = 0.05f;
-
-    void RecomputePreview();
 };

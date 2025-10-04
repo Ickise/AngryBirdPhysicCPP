@@ -18,7 +18,6 @@ void Bird::Launch(const Vec2& force) {
     ApplyImpulse(force);
 }
 
-
 void Bird::Update(float deltaTime)
 {
     if (!m_isLaunched) return;

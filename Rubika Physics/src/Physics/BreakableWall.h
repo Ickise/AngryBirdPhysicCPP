@@ -10,6 +10,8 @@ public:
 private:
     float m_currentHp;
     float m_maxHp;
+    
     bool m_isDestroyed;
+    
     World* m_world;
 };

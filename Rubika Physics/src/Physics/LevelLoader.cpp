@@ -4,8 +4,8 @@
 #include "Bird.h"
 #include "Slingshot.h"
 
-#define BOX_SIZE 50
-#define BOX_MASS 30
+#define BREAKABLE_WALL_MASS 20
+#define ROCK_BOX_MASS 50
 #define CIRCLE_RADIUS 30
 #define BIRD_MASS 25
 #define PIG_MASS 50
@@ -45,14 +45,14 @@ void LevelLoader::LoadLevel(World* world) {
         world
     );
     
-    EntityFactory::CreateRockBox(world, Graphics::Width() / 2 - 200, Graphics::Height() - 237, 100, 50, 50, 0.2f); // Left
-    EntityFactory::CreateRockBox(world, Graphics::Width() / 2, Graphics::Height() - 237, 100, 50, 50, 0.2f); // Middle
-    EntityFactory::CreateRockBox(world, Graphics::Width() / 2 + 200, Graphics::Height() - 237, 100, 50, 50, 0.2f); // Right
+    EntityFactory::CreateRockBox(world, Graphics::Width() / 2 - 200, Graphics::Height() - 237, 100, ROCK_BOX_MASS, 50, 0.2f); // Left
+    EntityFactory::CreateRockBox(world, Graphics::Width() / 2, Graphics::Height() - 237, 100, 50, ROCK_BOX_MASS, 0.2f); // Middle
+    EntityFactory::CreateRockBox(world, Graphics::Width() / 2 + 200, Graphics::Height() - 237, 100, 50, ROCK_BOX_MASS, 0.2f); // Right
 
-    EntityFactory::CreateBreakableWall(world, Graphics::Width() / 2, Graphics::Height() - 280, 400, 20, 20, 0.1f, 200);  // Bottom
-    EntityFactory::CreateBreakableWall(world, Graphics::Width() / 2 - 50, Graphics::Height() - 330, 20, 100, 20, 0.1f, 200); // Left
-    EntityFactory::CreateBreakableWall(world,Graphics::Width() / 2 + 50, Graphics::Height() - 330, 20, 100, 20, 0.1f, 200); // Right
-    EntityFactory::CreateBreakableWall(world,Graphics::Width() / 2, Graphics::Height() - 390, 200, 20, 20, 0.1f, 200); // Top
+    EntityFactory::CreateBreakableWall(world, Graphics::Width() / 2, Graphics::Height() - 280, 400, 20, BREAKABLE_WALL_MASS, 0.1f, 200);  // Bottom
+    EntityFactory::CreateBreakableWall(world, Graphics::Width() / 2 - 50, Graphics::Height() - 330, 20, 100, BREAKABLE_WALL_MASS, 0.1f, 200); // Left
+    EntityFactory::CreateBreakableWall(world,Graphics::Width() / 2 + 50, Graphics::Height() - 330, 20, 100, BREAKABLE_WALL_MASS, 0.1f, 200); // Right
+    EntityFactory::CreateBreakableWall(world,Graphics::Width() / 2, Graphics::Height() - 390, 200, 20, BREAKABLE_WALL_MASS, 0.1f, 200); // Top
     
     EntityFactory::CreatePig(Graphics::Width() / 2, Graphics::Height() - 420, PIG_MASS, 0.1f, CIRCLE_RADIUS, 100, world); // Top
     EntityFactory::CreatePig(Graphics::Width() / 2, Graphics::Height() - 310, PIG_MASS, 0.1f, CIRCLE_RADIUS, 100, world); // Bottom

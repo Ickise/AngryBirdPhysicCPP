@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include "Body.h"
-#include <string>
 #include "World.h"
+#include <string>
 
+class Body;
 class Bird;
 class Pig;
 class BreakableWall;
