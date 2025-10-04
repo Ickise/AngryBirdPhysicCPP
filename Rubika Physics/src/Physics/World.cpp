@@ -73,9 +73,11 @@ void World::Update(float dt) {
 
             if (body->position.x < 0 || body->position.x > Graphics::Width() ||
                 body->position.y < 0 || body->position.y > Graphics::Height()) {
-                m_slingshot->m_bird->m_bPendingDelete = true;
-                m_slingshot->m_bird = EntityFactory::CreateBird(Graphics::Width() / 2 - 840, Graphics::Height() / 2 + 150, 30, 0.2f, 30, "assets/angrybirds/bird-red.png");
-                AddBody(m_slingshot->m_bird);
+                body->m_bPendingDelete = true;
+                if (body == m_slingshot->m_bird) {
+                    m_slingshot->m_bird = EntityFactory::CreateBird(Graphics::Width() / 2 - 840, Graphics::Height() / 2 + 150, 30, 0.2f, 30, "assets/angrybirds/bird-red.png");
+                    AddBody(m_slingshot->m_bird);
+                }
             }
         }
 
