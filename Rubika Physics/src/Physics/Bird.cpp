@@ -12,15 +12,18 @@ void Bird::Launch(const Vec2& force) {
     if (m_isLaunched) return;
 
     ClearForces();
-    detectsCollision = true;
-    m_isLaunched = true;
-
+    SetLaunchedState(true);
     ApplyImpulse(force);
 }
 
 void Bird::Update(float deltaTime)
 {
-    if (!m_isLaunched) return;
+    if (m_isLaunched) {
+        Body::Update(deltaTime);
+    }
+}
 
-    Body::Update(deltaTime);
+void Bird::SetLaunchedState(bool launched) {
+    m_isLaunched = launched;
+    detectsCollision = launched;
 }
