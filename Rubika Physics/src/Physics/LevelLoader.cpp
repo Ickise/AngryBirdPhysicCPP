@@ -4,20 +4,15 @@
 #include "Bird.h"
 #include "Slingshot.h"
 
+#define CIRCLE_RADIUS 30
 #define BREAKABLE_WALL_MASS 20
 #define ROCK_BOX_MASS 50
-#define CIRCLE_RADIUS 30
 #define BIRD_MASS 25
 #define PIG_MASS 50
 
 void LevelLoader::LoadLevel(World* world) {
     world->AddBody(EntityFactory::CreateBox(Graphics::Width(), 200, Graphics::Width() / 2.0f, Graphics::Height() - 110,
                                             0.0f, 1.0f, ""));
-    
-    world->AddBody(EntityFactory::CreateBox(50, Graphics::Height(), 0, Graphics::Height() / 2.0f - 25, 
-                                            0.0f, 0.2f, ""));
-    world->AddBody(EntityFactory::CreateBox(50, Graphics::Height(), Graphics::Width(), Graphics::Height() / 2.0f - 25, 
-                                            0.0f, 0.2f, ""));
 
     std::vector triangleVertices = {
         Vec2(-50, -50), // Bottom-left

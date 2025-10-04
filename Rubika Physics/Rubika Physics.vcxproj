@@ -159,6 +159,7 @@
     <ClCompile Include="src\Physics\BreakableWall.cpp" />
     <ClCompile Include="src\Physics\CollisionDetection.cpp" />
     <ClCompile Include="src\Physics\Contact.cpp" />
+    <ClCompile Include="src\Physics\DamageableBody.cpp" />
     <ClCompile Include="src\Physics\EntityFactory.cpp" />
     <ClCompile Include="src\Physics\Force.cpp" />
     <ClCompile Include="src\Physics\LevelLoader.cpp" />
@@ -184,6 +185,7 @@
     <ClInclude Include="src\Physics\CollisionDetection.h" />
     <ClInclude Include="src\Physics\Constants.h" />
     <ClInclude Include="src\Physics\Contact.h" />
+    <ClInclude Include="src\Physics\DamageableBody.h" />
     <ClInclude Include="src\Physics\EntityFactory.h" />
     <ClInclude Include="src\Physics\Force.h" />
     <ClInclude Include="src\Physics\LevelLoader.h" />

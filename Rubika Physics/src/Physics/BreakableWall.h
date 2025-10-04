@@ -1,17 +1,8 @@
-﻿#include "Body.h"
-#include "World.h"
+﻿#include "DamageableBody.h"
 
-class BreakableWall : public Body {
+class BreakableWall : public DamageableBody {
 public:
     BreakableWall(const Shape& shape, float x, float y, float mass, float restitution, float maxHp, World* world);
-    void TakeDamage(float damage);
-    void UpdateTexture();
 
-private:
-    float m_currentHp;
-    float m_maxHp;
-    
-    bool m_isDestroyed;
-    
-    World* m_world;
+    void UpdateTexture() override;
 };

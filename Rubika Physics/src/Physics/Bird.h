@@ -9,9 +9,10 @@ public:
     void Launch(const Vec2& force);
 
     void Update(float deltaTime) override;
-
-    void SetLaunchedState(bool launched);
     
     bool m_isLaunched = false;
     bool m_isDragged = false;
+    
+private:
+    void SetLaunchedState(bool launched);
 };
