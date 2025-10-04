@@ -10,6 +10,7 @@ Pig::Pig(const Shape& shape, float x, float y, float mass, float restitution, fl
     m_currentHp = maxHp;
     m_maxHp = maxHp;
     m_isDefeated = false;
+    SetTexture("assets/angrybirds/pig-1.png");
 }
 
 void Pig::TakeDamage(float damage)
@@ -31,12 +32,7 @@ void Pig::UpdateTexture()
 {
     if (!texture) return;
 
-    float hpRatio = m_currentHp / m_maxHp;
-
-    if (hpRatio >= 0.5f) {
-        SetTexture("assets/angrybirds/pig-1.png");
-    }
-    else{
+    if (const float hpRatio = m_currentHp / m_maxHp; hpRatio <= 0.5f) {
         SetTexture("assets/angrybirds/pig-2.png");
     }
 }

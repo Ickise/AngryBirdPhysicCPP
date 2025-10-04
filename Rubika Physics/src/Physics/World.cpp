@@ -4,7 +4,7 @@
 #include "../Graphics.h"
 #include "Slingshot.h"
 #include <iostream>
-
+#include "BreakableWall.h"
 #include "Pig.h"
 
 World::World(float gravity) {
@@ -120,6 +120,16 @@ void World::CheckCollisions() {
 
                     if (pigA) pigA->TakeDamage(damage);
                     if (pigB) pigB->TakeDamage(damage);
+                }
+
+                if (impactForce > 15.0f) {
+                    float damage = impactForce * 0.15f;
+
+                    BreakableWall* wallA = dynamic_cast<BreakableWall*>(a);
+                    BreakableWall* wallB = dynamic_cast<BreakableWall*>(b);
+
+                    if (wallA) wallA->TakeDamage(damage);
+                    if (wallB) wallB->TakeDamage(damage);
                 }
                 
                 Graphics::DrawFillCircle(contact.start.x, contact.start.y, 3, 0xFFFF00FF);

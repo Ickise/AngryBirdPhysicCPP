@@ -1,6 +1,7 @@
 ﻿#include "EntityFactory.h"
 
 #include "Bird.h"
+#include "BreakableWall.h"
 #include "Pig.h"
 #include "World.h"
 
@@ -25,9 +26,14 @@ Bird* EntityFactory::CreateBird(float x, float y, float mass, float restitution,
 }
 Pig* EntityFactory::CreatePig(float x, float y, float mass, float restitution, float radius, float maxHp, World* world) {
     Pig* pig = new Pig(CircleShape(radius), x, y, mass, restitution, maxHp, world);
-    pig->SetTexture("assets/angrybirds/pig-1.png");
     world->AddBody(pig);
     return pig;
+}
+
+BreakableWall* EntityFactory::CreateBreakableWall(World* world, float x, float y, float width, float height, float mass, float restitution, float maxHp) {
+    BreakableWall* wall = new BreakableWall(BoxShape(width, height), x, y, mass, restitution, maxHp, world);
+    world->AddBody(wall);
+    return wall;
 }
 
 void EntityFactory::CreateWoodBox(World* world, float x, float y, float width, float height, float mass, float restitution) {
